@@ -1,0 +1,73 @@
+
+export function renderNavbar(): string {
+  return `
+    <nav class="navbar navbar-expand-lg
+                navbar-dark fh-navbar">
+
+      <div class="container-xl">
+
+        <a class="navbar-brand fw-bold" href="/">
+          <i class="bi bi-plus-square-fill me-2"></i>
+          FarmaHosp
+        </a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarMenu"
+          aria-controls="navbarMenu"
+          aria-expanded="false"
+          aria-label="Abrir menu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse"
+             id="navbarMenu">
+
+          <ul class="navbar-nav mx-auto">
+
+            <li class="nav-item">
+              <span class="nav-link disabled">
+                <i class="bi bi-grid me-1"></i>
+                Visão geral
+              </span>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link active"
+                 href="/"
+                 aria-current="page">
+                <i class="bi bi-capsule me-1"></i>
+                Medicamentos
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <span class="nav-link disabled">
+                <i class="bi bi-clipboard-plus me-1"></i>
+                Dispensação
+              </span>
+            </li>
+
+            <li class="nav-item">
+              <span class="nav-link disabled">
+                <i class="bi bi-clock-history me-1"></i>
+                Histórico
+              </span>
+            </li>
+
+          </ul>
+
+          <button
+            id="theme-toggle"
+            class="btn btn-outline-light"
+            aria-label="Alternar tema">
+            <i class="bi bi-moon-stars"></i>
+          </button>
+
+        </div>
+      </div>
+    </nav>
+  `;
+}

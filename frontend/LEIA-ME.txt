@@ -1,0 +1,9 @@
+FarmaHosp
+Com Node compatível com Vite 8, execute npm ci e npm run dev.
+Para validar e gerar dist, execute npm run build.
+Sem configuração, o catálogo usa dados em memória. Para conectar o backend,
+copie .env.example para .env, defina VITE_USE_MOCK=false e ajuste VITE_API_URL.
+Reinicie o Vite. GET /medicamentos deve aceitar search, lote, status, page e limit
+e retornar data e pagination. POST /medicamentos recebe os campos do cadastro.
+A lista de lotes percorre as páginas da API. Para grandes volumes, prefira
+um endpoint de lotes distintos. A dispensação ainda não está integrada.
