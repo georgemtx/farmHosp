@@ -1,23 +1,75 @@
-import app from "./app.js";
+import express from "express";
 import { pool } from "./config/db.js";
 
-const port = Number(process.env.PORT ?? 3000);
+const app = express();
+app.use(express.json());
 
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error("PORT deve ser um número entre 1 e 65535.");
-}
+const PORT = process.env.PORT || 3000;
 
-async function startServer(): Promise<void> {
-  await pool.query("SELECT 1");
-  console.log("Conexão com PostgreSQL estabelecida.");
+app.get("/api/medicamentos/", async (req, res) => {
+  const resultado = await pool.query("SELECT * FROM medicamentos");
 
-  app.listen(port, () => {
-    console.log(`API FarmaHosp disponível em http://localhost:${port}`);
-  });
-}
-
-startServer().catch(async (error: unknown) => {
-  console.error("Não foi possível iniciar a API ou conectar ao PostgreSQL.", error);
-  await pool.end();
-  process.exitCode = 1;
+  res.json(resultado.rows);
 });
+
+app.post("/api/medicamentos/", async (req, res) => {
+  const { nome, lote, validade, preco, estoque } = req.body;
+
+  if (!nome || !lote || validade == null || preco == null || estoque == null) {
+    return res.status(400).json({
+      erro: "campos obrigatórios: nome, lote, validade, preço e estoque",
+    });
+  }
+
+  const resultado = await pool.query(
+    `INSERT INTO medicamentos (nome, lote, validade, preco, estoque) VALUES ($1,$2, $3, $4, $5)`,
+    [nome, lote, validade, preco, estoque],
+  );
+
+  res.status(201).json(resultado.rows[0]);
+});
+
+app.get("/api/dispensacoes", async (req, res) => {
+  const resultado = await pool.query("SELECT * FROM dispensacoes");
+
+  res.json(resultado);
+});
+
+app.post("/api/dispensacoes", async (req, res) => {
+  const { leito, valor_total } = req.body;
+
+  if (!leito || valor_total == null || valor_total < 0) {
+    return res.status(400).json({
+      erro: "campos obrigatórios: leito e valor total",
+    });
+  }
+
+  const resultado = await pool.query(
+    "INSERT INTO dispensacoes (leito, valor_total) VALUES ($1, $2)",
+    [leito, valor_total],
+  );
+
+  return res.status(201).json(resultado);
+});
+
+app.listen(PORT, () => {
+  console.log(`API FarmaHosp disponível em http://localhost:${PORT}`);
+});
+
+//no leito precisa estar a prescrição
+// Dipensação > leito > prescrição
+
+//login (3 cadastros)
+
+//logs e auditoria (quem entregou os medicamentos para qual leito?)
+
+//adicionar medicamentos por prescrção com base no leito
+
+// Apresentação
+
+// Equipe
+// metodologia
+// como foi o desenvolvimento
+// MVP
+
+// Deploy do db: redis
