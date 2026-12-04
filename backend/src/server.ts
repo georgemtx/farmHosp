@@ -7,9 +7,15 @@ app.use(express.json());
 const PORT = process.env.PORT || 3000;
 
 app.get("/api/medicamentos/", async (req, res) => {
-  const resultado = await pool.query("SELECT * FROM medicamentos");
+  try {
+    const resultado = await pool.query("SELECT * FROM medicamentos");
 
-  res.json(resultado.rows);
+    res.json(resultado.rows);
+  } catch (erro) {
+    res.status(500).json({
+      erro: "Erro ao buscar medicamentos.",
+    });
+  }
 });
 
 app.post("/api/medicamentos/", async (req, res) => {
@@ -21,55 +27,60 @@ app.post("/api/medicamentos/", async (req, res) => {
     });
   }
 
-  const resultado = await pool.query(
-    `INSERT INTO medicamentos (nome, lote, validade, preco, estoque) VALUES ($1,$2, $3, $4, $5)`,
-    [nome, lote, validade, preco, estoque],
-  );
+  try {
+    const resultado = await pool.query(
+      `INSERT INTO medicamentos (nome, lote, validade, preco, estoque) VALUES ($1,$2, $3, $4, $5)`,
+      [nome, lote, validade, preco, estoque],
+    );
 
-  res.status(201).json(resultado.rows[0]);
+    res.status(201).json(resultado.rows[0]);
+  } catch (erro) {
+    res.status(400).json({
+      erro: "Erro ao cadastrar medicamento.",
+    });
+  }
 });
 
 app.get("/api/dispensacoes", async (req, res) => {
-  const resultado = await pool.query("SELECT * FROM dispensacoes");
+  try {
+    const resultado = await pool.query("SELECT * FROM dispensacoes");
 
-  res.json(resultado);
+    res.json(resultado.rows[0]);
+  } catch (erro) {
+    res.status(500).json({
+      erro: "Erro ao buscar dispensações",
+    });
+  }
 });
 
 app.post("/api/dispensacoes", async (req, res) => {
   const { leito, valor_total } = req.body;
 
-  if (!leito || valor_total == null || valor_total < 0) {
+  if (
+    typeof leito !== "string" ||
+    !leito.trim() ||
+    typeof valor_total !== "number" ||
+    valor_total < 0
+  ) {
     return res.status(400).json({
       erro: "campos obrigatórios: leito e valor total",
     });
   }
 
-  const resultado = await pool.query(
-    "INSERT INTO dispensacoes (leito, valor_total) VALUES ($1, $2)",
-    [leito, valor_total],
-  );
+  try {
+    const resultado = await pool.query(
+      "INSERT INTO dispensacoes (leito, valor_total) VALUES ($1, $2)",
+      [leito, valor_total],
+    );
 
-  return res.status(201).json(resultado);
+    return res.status(201).json(resultado);
+  } catch (erro) {
+    res.status(400).json({
+      erro: "Erro ao realizar a dispensação",
+    });
+  }
 });
 
 app.listen(PORT, () => {
   console.log(`API FarmaHosp disponível em http://localhost:${PORT}`);
 });
-
-//no leito precisa estar a prescrição
-// Dipensação > leito > prescrição
-
-//login (3 cadastros)
-
-//logs e auditoria (quem entregou os medicamentos para qual leito?)
-
-//adicionar medicamentos por prescrção com base no leito
-
-// Apresentação
-
-// Equipe
-// metodologia
-// como foi o desenvolvimento
-// MVP
-
-// Deploy do db: redis
