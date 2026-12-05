@@ -1,7 +1,7 @@
 import { error } from "node:console";
 
-class Medicamento {
-  id: string;
+export class Medicamento {
+  id: number;
   nome: string;
   lote: string;
   validade: string;
@@ -9,7 +9,7 @@ class Medicamento {
   estoque: number;
 
   constructor(
-    id: string,
+    id: number,
     nome: string,
     lote: string,
     validade: string,
@@ -24,9 +24,22 @@ class Medicamento {
     this.estoque = estoque;
   }
 
+  verificarValidade(): boolean {
+    const hoje = new Date();
+
+    const dataValidade = new Date(this.validade);
+
+    return dataValidade >= hoje;
+  }
+
   baixarEstoque(quantidade: number): void {
-    if (quantidade < 0) {
-      throw new Error("A quantidade tem que ser maior que zero.");
+    if (!Number.isInteger(quantidade) || quantidade <= 0) {
+      throw new Error(
+        "A quantidade deve ser um número inteiro maior que zero.",
+      );
+    }
+    if (!this.verificarValidade()) {
+      throw new Error("Medicamento vencido. Dispensação não permitida.");
     }
     if (quantidade > this.estoque) {
       throw new Error("Estoque insuficiente.");
