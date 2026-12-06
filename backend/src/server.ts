@@ -1,6 +1,7 @@
 //conecta os roteadores.
 
 import express from "express";
+import cors from "cors";
 
 // Routers
 import medicamentoRouter from "./routers/medicamentoRouter.js";
@@ -10,6 +11,11 @@ import dispensacaoRouter from "./routers/dispensacaoRouter.js";
 const app = express();
 
 app.use(express.json());
+app.use(
+  cors({
+    origin: ["http://localhost:5173", "http://127.0.0.1:5173"],
+  }),
+);
 
 // Rotas da API (toda requisição com estas URL são encaminhadas para o roteador)
 app.use("/api/medicamentos", medicamentoRouter);
