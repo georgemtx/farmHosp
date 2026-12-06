@@ -35,26 +35,23 @@ export function renderNavbar(): string {
             </li>
 
             <li class="nav-item">
-              <a class="nav-link active"
-                 href="/"
-                 aria-current="page">
-                <i class="bi bi-capsule me-1"></i>
-                Medicamentos
+              <a class="nav-link" href="#/medicamentos">
+                  <i class="bi bi-capsule me-1"></i>
+                      Medicamentos
               </a>
             </li>
 
             <li class="nav-item">
-              <span class="nav-link disabled">
-                <i class="bi bi-clipboard-plus me-1"></i>
-                Dispensação
-              </span>
+              <a class="nav-link" href="#/prescricoes"><i class="bi bi-clipboard-list me-1"></i>Prescrições</a>
+            </li><li class="nav-item">
+              <a class="nav-link" href="#/dispensacao">
+                  <i class="bi bi-clipboard-plus me-1"></i>
+                      Dispensação
+              </a>
             </li>
 
             <li class="nav-item">
-              <span class="nav-link disabled">
-                <i class="bi bi-clock-history me-1"></i>
-                Histórico
-              </span>
+              <a class="nav-link" href="#/historico"><i class="bi bi-clock-history me-1"></i>Histórico</a>
             </li>
 
           </ul>

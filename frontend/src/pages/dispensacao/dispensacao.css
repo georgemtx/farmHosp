@@ -1,0 +1,134 @@
+
+.dispensacao-page {
+  max-width: 1440px;
+  width: 100%;
+  padding: 32px;
+  margin: 0 auto;
+}
+
+.dispensacao-page h1 {
+  font-size: 2rem;
+  color: var(--fh-text);
+}
+
+.dispensacao-page .form-control {
+  min-height: 44px;
+  border-color: var(--fh-border);
+}
+
+.dispensacao-page .fh-card {
+  border-radius: 12px;
+}
+
+.dispensacao-medicamento {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--fh-border);
+}
+
+.dispensacao-medicamento:last-child {
+  border-bottom: none;
+}
+
+.dispensacao-medicamento h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.dispensacao-medicamento small {
+  color: var(--fh-muted);
+}
+
+.carrinho-card {
+  position: sticky;
+  top: 24px;
+}
+
+.carrinho-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--fh-border);
+}
+
+.carrinho-item:last-child {
+  border-bottom: none;
+}
+
+.carrinho-item-nome {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.controle-quantidade {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.controle-quantidade button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 6px;
+}
+
+.carrinho-total {
+  color: var(--fh-success);
+  font-size: 1.7rem;
+}
+
+.carrinho-vazio {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--fh-muted);
+}
+
+.carrinho-vazio i {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.btn-remover-item {
+  color: var(--fh-danger);
+  background: transparent;
+  border: none;
+  padding: 6px;
+}
+
+.btn-remover-item:hover {
+  opacity: 0.7;
+}
+
+#finalizar-dispensacao,
+#limpar-carrinho {
+  min-height: 44px;
+  border-radius: 8px;
+}
+
+@media (max-width: 1199.98px) {
+  .carrinho-card {
+    position: static;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .dispensacao-page {
+    padding: 20px 16px;
+  }
+
+  .dispensacao-page h1 {
+    font-size: 1.65rem;
+  }
+
+  .dispensacao-medicamento {
+    gap: 8px;
+  }
+
+  .carrinho-total {
+    font-size: 1.4rem;
+  }
+}
