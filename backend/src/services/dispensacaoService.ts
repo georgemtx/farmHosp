@@ -1,0 +1,199 @@
+import { pool } from "../config/db.js";
+import * as repository from "../repositories/dispensacaoRepository.js";
+import type { DadosDispensacao } from "../domain/types.js";
+
+export async function listarDispensacoes() {
+  return repository.listarDispensacoes();
+}
+
+export async function realizarDispensacao(dados: DadosDispensacao) {
+  const { prescricao_id, usuario_id, medicamentos } = dados;
+
+  // Validar os dados recebidos
+  if (
+    !Number.isInteger(prescricao_id) ||
+    prescricao_id <= 0 ||
+    !Number.isInteger(usuario_id) ||
+    usuario_id <= 0 ||
+    !Array.isArray(medicamentos) ||
+    medicamentos.length === 0
+  ) {
+    throw Object.assign(
+      new Error("Informe uma prescrição, um usuário e os medicamentos."),
+      { statusCode: 400 },
+    );
+  }
+
+  const ids = new Set<number>();
+
+  for (const item of medicamentos) {
+    if (
+      !Number.isInteger(item.medicamento_id) ||
+      item.medicamento_id <= 0 ||
+      !Number.isInteger(item.quantidade) ||
+      item.quantidade <= 0 ||
+      ids.has(item.medicamento_id)
+    ) {
+      throw Object.assign(
+        new Error(
+          "Informe medicamentos e quantidades válidas, sem duplicações.",
+        ),
+        { statusCode: 400 },
+      );
+    }
+
+    ids.add(item.medicamento_id);
+  }
+
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Buscar prescrição e bloquear alterações concorrentes
+    const prescricao = await repository.buscarPrescricao(client, prescricao_id);
+
+    if (prescricao.rows.length === 0) {
+      throw Object.assign(new Error("Prescrição não encontrada."), {
+        statusCode: 404,
+      });
+    }
+
+    if (prescricao.rows[0].status === "dispensada") {
+      throw Object.assign(
+        new Error("Esta prescrição já foi totalmente dispensada."),
+        { statusCode: 400 },
+      );
+    }
+
+    // Buscar itens prescritos e quantidades já dispensadas
+    const itensPrescritos = await repository.buscarItensPrescritos(
+      client,
+      prescricao_id,
+    );
+
+    if (itensPrescritos.rows.length === 0) {
+      throw Object.assign(
+        new Error("Esta prescrição não possui medicamentos."),
+        { statusCode: 400 },
+      );
+    }
+
+    let valorTotal = 0;
+
+    // Validar cada medicamento selecionado
+    for (const item of medicamentos) {
+      const prescrito = itensPrescritos.rows.find(
+        (produto) => produto.medicamento_id === item.medicamento_id,
+      );
+
+      if (!prescrito) {
+        throw Object.assign(
+          new Error("Medicamento não pertence a esta prescrição."),
+          { statusCode: 400 },
+        );
+      }
+
+      const quantidadeRestante =
+        Number(prescrito.quantidade_prescrita) -
+        Number(prescrito.quantidade_dispensada);
+
+      if (item.quantidade > quantidadeRestante) {
+        throw Object.assign(
+          new Error(
+            `Quantidade excede o restante prescrito de ${prescrito.nome}.`,
+          ),
+          { statusCode: 400 },
+        );
+      }
+
+      if (Number(prescrito.estoque) < item.quantidade) {
+        throw Object.assign(
+          new Error(`Estoque insuficiente para ${prescrito.nome}.`),
+          { statusCode: 400 },
+        );
+      }
+
+      const hoje = new Date().toISOString().slice(0, 10);
+      const validade = String(prescrito.validade).slice(0, 10);
+
+      if (validade < hoje) {
+        throw Object.assign(
+          new Error(`Medicamento vencido: ${prescrito.nome}.`),
+          { statusCode: 400 },
+        );
+      }
+
+      valorTotal += Number(prescrito.preco) * item.quantidade;
+    }
+
+    // Criar registro da dispensação
+    const novaDispensacao = await client.query(
+      `INSERT INTO dispensacoes
+        (prescricao_id, usuario_id, leito, valor_total)
+       VALUES ($1, $2, $3, $4)
+       RETURNING *`,
+      [prescricao_id, usuario_id, prescricao.rows[0].leito, valorTotal],
+    );
+
+    const dispensacaoId = novaDispensacao.rows[0].id;
+
+    // Registrar itens e atualizar estoque
+    for (const item of medicamentos) {
+      const prescrito = itensPrescritos.rows.find(
+        (produto) => produto.medicamento_id === item.medicamento_id,
+      )!;
+
+      await client.query(
+        `INSERT INTO itens_dispensacao
+          (dispensacao_id, medicamento_id, quantidade, preco_unitario)
+         VALUES ($1, $2, $3, $4)`,
+        [dispensacaoId, item.medicamento_id, item.quantidade, prescrito.preco],
+      );
+
+      await client.query(
+        `UPDATE medicamentos
+         SET estoque = estoque - $1
+         WHERE id = $2`,
+        [item.quantidade, item.medicamento_id],
+      );
+    }
+
+    // Verificar se todos os itens foram dispensados
+    const dispensacaoCompleta = itensPrescritos.rows.every((produto) => {
+      const itemSelecionado = medicamentos.find(
+        (item) => item.medicamento_id === produto.medicamento_id,
+      );
+
+      const quantidadeAtual =
+        Number(produto.quantidade_dispensada) +
+        (itemSelecionado?.quantidade ?? 0);
+
+      return quantidadeAtual >= Number(produto.quantidade_prescrita);
+    });
+
+    const novoStatus = dispensacaoCompleta ? "dispensada" : "parcial";
+
+    await client.query(
+      `UPDATE prescricoes
+       SET status = $1
+       WHERE id = $2`,
+      [novoStatus, prescricao_id],
+    );
+
+    await client.query("COMMIT");
+
+    return {
+      mensagem: dispensacaoCompleta
+        ? "Prescrição totalmente dispensada."
+        : "Dispensação parcial realizada com sucesso.",
+      dispensacao: novaDispensacao.rows[0],
+      status_prescricao: novoStatus,
+    };
+  } catch (erro) {
+    await client.query("ROLLBACK");
+    throw erro;
+  } finally {
+    client.release();
+  }
+}
