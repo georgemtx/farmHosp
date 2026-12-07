@@ -1,15 +1,15 @@
 -- Atualiza os registros de demonstracao existentes sem sobrescrever o estoque
--- movimentado durante os testes; lotes ainda ausentes sao inseridos abaixo.
+-- Lotes ainda ausentes sao inseridos abaixo.
+
 WITH dados(nome, lote_anterior, lote, validade, preco, estoque) AS (
   VALUES
-    ('Dipirona 500 mg comprimido', 'DIP2604A17', 'L2604A017', CURRENT_DATE + 365, 0.22, 500),
-    ('Paracetamol 750 mg comprimido', 'PAR2602B08', 'B2602B008', CURRENT_DATE + 540, 0.28, 350),
-    ('Omeprazol 40 mg po para solucao injetavel, frasco-ampola', 'OME2605C31', 'M2605C031', CURRENT_DATE + 270, 4.30, 65),
+    ('Dipirona 500 mg comprimido', 'DIP001', 'L2604A017', CURRENT_DATE + 365, 0.22, 500),
+    ('Paracetamol 750 mg comprimido', 'PAR001', 'B2602B008', CURRENT_DATE + 540, 0.28, 350),
     ('Cefazolina 1 g po para solucao injetavel, frasco-ampola', 'CEF2603D52', 'P2603D052', CURRENT_DATE + 450, 5.80, 90),
     ('Cloreto de sodio 0,9% solucao injetavel, bolsa 500 mL', 'SF2601E094', 'R2601E094', CURRENT_DATE + 365, 5.20, 0),
-    ('Amoxicilina 500 mg capsula', 'AMX2508F26', 'F2508F026', CURRENT_DATE - 30, 0.41, 120),
-    ('Ibuprofeno 600 mg comprimido', 'IBU2606G13', 'H2606G013', CURRENT_DATE + 300, 0.48, 240),
-    ('Losartana 50 mg comprimido', 'LOS2602H47', 'C2602H047', CURRENT_DATE + 420, 0.31, 400),
+    ('Amoxicilina 500 mg capsula', 'AMO001', 'F2508F026', CURRENT_DATE - 30, 0.41, 120),
+    ('Ibuprofeno 600 mg comprimido', 'IBU001', 'H2606G013', CURRENT_DATE + 300, 0.48, 240),
+    ('Losartana 50 mg comprimido', 'LOS001', 'C2602H047', CURRENT_DATE + 420, 0.31, 400),
     ('Enalapril 10 mg comprimido', 'ENA2604J29', 'N2604J029', CURRENT_DATE + 390, 0.27, 220),
     ('Adrenalina 1 mg/mL solucao injetavel, ampola 1 mL', 'ATE2605K61', 'A2605K061', CURRENT_DATE + 330, 1.35, 80),
     ('Metformina 850 mg comprimido', 'MET2603L84', 'T2603L084', CURRENT_DATE + 480, 0.36, 300),

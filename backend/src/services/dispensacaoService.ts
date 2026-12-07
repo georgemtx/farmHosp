@@ -28,21 +28,20 @@ export async function realizarDispensacao(dados: DadosDispensacao) {
 
   for (const item of medicamentos) {
     if (
-      !Number.isInteger(item.medicamento_id) ||
-      item.medicamento_id <= 0 ||
+      !item ||
+      !Number.isInteger(item.item_prescricao_id) ||
+      item.item_prescricao_id <= 0 ||
       !Number.isInteger(item.quantidade) ||
       item.quantidade <= 0 ||
-      ids.has(item.medicamento_id)
+      ids.has(item.item_prescricao_id)
     ) {
       throw Object.assign(
-        new Error(
-          "Informe medicamentos e quantidades válidas, sem duplicações.",
-        ),
+        new Error("Informe itens e quantidades válidas, sem duplicações."),
         { statusCode: 400 },
       );
     }
 
-    ids.add(item.medicamento_id);
+    ids.add(item.item_prescricao_id);
   }
 
   const client = await pool.connect();
@@ -81,17 +80,16 @@ export async function realizarDispensacao(dados: DadosDispensacao) {
 
     let valorTotal = 0;
 
-    // Validar cada medicamento selecionado
+    // Validar cada item selecionado
     for (const item of medicamentos) {
       const prescrito = itensPrescritos.rows.find(
-        (produto) => produto.medicamento_id === item.medicamento_id,
+        (produto) => produto.item_prescricao_id === item.item_prescricao_id,
       );
 
       if (!prescrito) {
-        throw Object.assign(
-          new Error("Medicamento não pertence a esta prescrição."),
-          { statusCode: 400 },
-        );
+        throw Object.assign(new Error("Item não pertence a esta prescrição."), {
+          statusCode: 400,
+        });
       }
 
       const quantidadeRestante =
@@ -114,10 +112,7 @@ export async function realizarDispensacao(dados: DadosDispensacao) {
         );
       }
 
-      const hoje = new Date().toISOString().slice(0, 10);
-      const validade = String(prescrito.validade).slice(0, 10);
-
-      if (validade < hoje) {
+      if (prescrito.vencido) {
         throw Object.assign(
           new Error(`Medicamento vencido: ${prescrito.nome}.`),
           { statusCode: 400 },
@@ -130,10 +125,10 @@ export async function realizarDispensacao(dados: DadosDispensacao) {
     // Criar registro da dispensação
     const novaDispensacao = await client.query(
       `INSERT INTO dispensacoes
-        (prescricao_id, usuario_id, leito, valor_total)
-       VALUES ($1, $2, $3, $4)
+        (prescricao_id, usuario_id, valor_total)
+       VALUES ($1, $2, $3)
        RETURNING *`,
-      [prescricao_id, usuario_id, prescricao.rows[0].leito, valorTotal],
+      [prescricao_id, usuario_id, valorTotal],
     );
 
     const dispensacaoId = novaDispensacao.rows[0].id;
@@ -141,28 +136,42 @@ export async function realizarDispensacao(dados: DadosDispensacao) {
     // Registrar itens e atualizar estoque
     for (const item of medicamentos) {
       const prescrito = itensPrescritos.rows.find(
-        (produto) => produto.medicamento_id === item.medicamento_id,
+        (produto) => produto.item_prescricao_id === item.item_prescricao_id,
       )!;
 
       await client.query(
         `INSERT INTO itens_dispensacao
-          (dispensacao_id, medicamento_id, quantidade, preco_unitario)
+          (dispensacao_id, item_prescricao_id, quantidade, preco_unitario)
          VALUES ($1, $2, $3, $4)`,
-        [dispensacaoId, item.medicamento_id, item.quantidade, prescrito.preco],
+        [
+          dispensacaoId,
+          item.item_prescricao_id,
+          item.quantidade,
+          prescrito.preco,
+        ],
       );
 
-      await client.query(
+      const estoqueAtualizado = await client.query(
         `UPDATE medicamentos
-         SET estoque = estoque - $1
-         WHERE id = $2`,
-        [item.quantidade, item.medicamento_id],
+        SET estoque = estoque - $1
+        WHERE id = $2 AND estoque >= $1`,
+        [item.quantidade, prescrito.medicamento_id],
       );
+
+      if (estoqueAtualizado.rowCount !== 1) {
+        throw Object.assign(
+          new Error(
+            `Não foi possível atualizar o estoque de ${prescrito.nome}.`,
+          ),
+          { statusCode: 409 },
+        );
+      }
     }
 
     // Verificar se todos os itens foram dispensados
     const dispensacaoCompleta = itensPrescritos.rows.every((produto) => {
       const itemSelecionado = medicamentos.find(
-        (item) => item.medicamento_id === produto.medicamento_id,
+        (item) => item.item_prescricao_id === produto.item_prescricao_id,
       );
 
       const quantidadeAtual =

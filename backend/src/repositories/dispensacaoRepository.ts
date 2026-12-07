@@ -68,7 +68,8 @@ export async function buscarItensPrescritos(
       m.nome,
       m.preco,
       m.estoque,
-      m.validade
+      m.validade,
+      m.validade < CURRENT_DATE AS vencido
 
      FROM itens_prescricao ip
 

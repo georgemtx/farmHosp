@@ -8,7 +8,7 @@ export interface Medicamento {
 }
 
 export interface ItemDispensacao {
-  medicamento_id: number;
+  item_prescricao_id: number;
   quantidade: number;
 }
 
