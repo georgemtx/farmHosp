@@ -20,6 +20,7 @@ export interface CriarDispensacaoDTO {
 }
 
 export interface ItemDispensacaoResponse {
+  itemPrescricaoId?: number;
   medicamentoId: number;
   nome: string;
   lote: string;
@@ -30,10 +31,12 @@ export interface ItemDispensacaoResponse {
 
 export interface DispensacaoResponse {
   prescricaoId: number;
-  pacienteNome: string;
+  pacienteNome?: string;
+  pacienteId?: number;
   id: number;
   leito: string;
   valorTotal: number;
   criadoEm: string;
   itens: ItemDispensacaoResponse[];
 }
+

@@ -56,8 +56,8 @@ export class PrescricaoDispensacao {
     ].join("-");
 
     if (
-      medicamento.validade < dataAtual ||
-      medicamento.status === "VENCIDO"
+      medicamento.validade.slice(0, 10) < dataAtual ||
+      medicamento.status === "VENCIDO" || medicamento.status === "SEM_ESTOQUE"
     ) {
       throw new Error(
         "Não é permitido dispensar medicamentos vencidos."

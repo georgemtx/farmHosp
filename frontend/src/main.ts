@@ -1,6 +1,5 @@
 import { renderPrescricoes, initPrescricoes } from "./pages/prescricoes/prescricoes";
 import "./pages/prescricoes/prescricoes.css";
-import { renderHistorico, initHistorico } from "./pages/historico/historico";
 
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
@@ -9,9 +8,16 @@ import "bootstrap";
 import "./styles/global.css";
 import "./pages/medicamentos/medicamentos.css";
 import "./pages/dispensacao/dispensacao.css";
+import "./pages/historico/historico.css";
 
 import { renderNavbar } from "./components/navbar";
 import { renderFooter } from "./components/footer";
+
+
+import {
+  renderHistorico,
+  initHistorico,
+} from "./pages/historico/historico";
 
 import {
   renderMedicamentos,
@@ -58,10 +64,6 @@ if (!pageContent) {
   throw new Error("Elemento #page-content não encontrado.");
 }
 
-/* ==========================================
-   ATUALIZAR MENU ATIVO
-========================================== */
-
 function atualizarMenuAtivo(rota: string): void {
 
   document
@@ -98,13 +100,14 @@ function renderPage(): void {
       void initPrescricoes();
       atualizarMenuAtivo(rota);
       break;
+
     case "#/historico":
       pageContent.innerHTML = renderHistorico();
-      void initHistorico();
-      atualizarMenuAtivo(rota);
+      initHistorico();
+      atualizarMenuAtivo("#/historico");
       break;
-    case "#/dispensacao":
 
+    case "#/dispensacao":
       pageContent.innerHTML = renderDispensacao();
 
       void initDispensacao();

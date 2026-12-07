@@ -11,7 +11,7 @@ import type { Medicamento } from "../../types/medicamento.types";
 import { esc, moeda, erro, normalizar } from "../../utils/prescricao-ui";
 
 export function renderDispensacao(): string {
-  return `<main class="container-xl dispensacao-page"><h1>Nova dispensação</h1><p class="fh-muted">Selecione uma prescrição e adicione os medicamentos manualmente.</p>${MOCK ? '<div class="alert alert-warning"></div>' : ""}<div id="dispensacao-feedback" role="status"></div><section class="fh-card p-3 mb-3"><label for="prescricao-filter" class="form-label">Prescrição médica</label><select id="prescricao-filter" class="form-select" disabled><option>Carregando...</option></select><div id="prescricao-dados" class="mt-3"></div></section><div class="row g-3"><section class="col-xl-7"><div class="fh-card p-3"><h2 class="h5">Medicamentos prescritos</h2><input id="busca-dispensacao" class="form-control mb-3" placeholder="Buscar medicamento" aria-label="Buscar medicamento"><div id="lista-dispensacao"></div></div></section><section class="col-xl-5"><div class="fh-card p-3 carrinho-card"><h2 class="h5">Carrinho de dispensação</h2><div id="carrinho-itens"></div><hr><div class="d-flex justify-content-between"><strong>Total estimado</strong><strong id="valor-total"></strong></div><div id="total-unidades" class="fh-muted mb-3"></div><button id="finalizar-dispensacao" class="btn btn-fh w-100 mb-2" disabled>Finalizar dispensação</button><button id="limpar-carrinho" class="btn btn-outline-secondary w-100" disabled>Limpar carrinho</button></div></section></div></main>`;
+  return `<main class="container-xl dispensacao-page"><h1>Nova dispensação</h1><p class="fh-muted">Selecione uma prescrição e adicione os medicamentos manualmente.</p>${MOCK ? '<div class="alert alert-warning">Modo demonstração: a baixa real está desabilitada.</div>' : ""}<div id="dispensacao-feedback" role="status"></div><section class="fh-card p-3 mb-3"><label for="prescricao-filter" class="form-label">Prescrição médica</label><select id="prescricao-filter" class="form-select" disabled><option>Carregando...</option></select><div id="prescricao-dados" class="mt-3"></div></section><div class="row g-3"><section class="col-xl-7"><div class="fh-card p-3"><h2 class="h5">Medicamentos prescritos</h2><input id="busca-dispensacao" class="form-control mb-3" placeholder="Buscar medicamento" aria-label="Buscar medicamento"><div id="lista-dispensacao"></div></div></section><section class="col-xl-5"><div class="fh-card p-3 carrinho-card"><h2 class="h5">Carrinho de dispensação</h2><div id="carrinho-itens"></div><hr><div class="d-flex justify-content-between"><strong>Total estimado</strong><strong id="valor-total"></strong></div><div id="total-unidades" class="fh-muted mb-3"></div><button id="finalizar-dispensacao" class="btn btn-fh w-100 mb-2" disabled>Finalizar dispensação</button><button id="limpar-carrinho" class="btn btn-outline-secondary w-100" disabled>Limpar carrinho</button></div></section></div></main>`;
 }
 
 const vencido = (m: Medicamento) => {
@@ -85,6 +85,7 @@ export async function initDispensacao(): Promise<void> {
     total.textContent = moeda(carrinho.calcularTotal());
     unidades.textContent = `${carrinho.totalUnidades()} unidades`;
     finalizar.disabled = bloqueado || MOCK || !p || !itens.length;
+    finalizar.textContent = carrinho.emEnvio() ? "Processando dispensação..." : "Finalizar dispensação";
     limpar.disabled = bloqueado || !itens.length;
   };
   async function escolher(id: number) {
@@ -180,8 +181,7 @@ export async function initDispensacao(): Promise<void> {
       carrinho.selecionarPrescricao(null);
       payloadAnterior = "";
       if (lista.isConnected) {
-        msg(`Dispensação #${r.id} confirmada.`, "success");
-        await carregar();
+        window.location.hash = `#/historico?confirmada=${r.id}`;
       }
     } catch (e) {
       if (lista.isConnected) msg(erro(e));

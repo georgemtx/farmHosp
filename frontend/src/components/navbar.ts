@@ -1,4 +1,3 @@
-
 export function renderNavbar(): string {
   return `
     <nav class="navbar navbar-expand-lg
@@ -53,6 +52,8 @@ export function renderNavbar(): string {
             <li class="nav-item">
               <a class="nav-link" href="#/historico"><i class="bi bi-clock-history me-1"></i>Histórico</a>
             </li>
+
+
 
           </ul>
 
