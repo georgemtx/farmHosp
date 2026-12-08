@@ -1,5 +1,10 @@
+import "./components/user-menu.css";
+import { initUserMenu } from "./components/user-menu";
+import { authStore } from "./store/auth.store";
+import { authService } from "./services/auth.service";
 import { renderPrescricoes, initPrescricoes } from "./pages/prescricoes/prescricoes";
 import "./pages/prescricoes/prescricoes.css";
+
 
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
@@ -12,7 +17,6 @@ import "./pages/historico/historico.css";
 
 import { renderNavbar } from "./components/navbar";
 import { renderFooter } from "./components/footer";
-
 
 import {
   renderHistorico,
@@ -33,6 +37,18 @@ import {
   initTheme,
   toggleTheme
 } from "./utils/theme";
+
+import "./pages/auth/auth.css";
+
+import {
+  renderLogin,
+  initLogin,
+} from "./pages/auth/login";
+
+import {
+  renderCadastro,
+  initCadastro,
+} from "./pages/auth/cadastro";
 
 /* ==========================================
    INICIALIZAÇÃO DA APLICAÇÃO
@@ -88,12 +104,46 @@ function atualizarMenuAtivo(rota: string): void {
 ========================================== */
 
 function renderPage(): void {
+  // Garante que o elemento existe antes de renderizar
+  if (!pageContent) {
+    console.error("Elemento #page-content não encontrado.");
+    return;
+  }
 
-  const rota = window.location.hash.split("?")[0] || "#/medicamentos";
+  const rota = window.location.hash || "#/login";
 
-  if (!pageContent) return;
+  const navbar = document.querySelector<HTMLElement>(
+    ".fh-navbar"
+  );
+
+  const footer = document.querySelector<HTMLElement>(
+    "#app > footer"
+  );
+
+  const rotaAuth =
+    rota === "#/login" ||
+    rota === "#/cadastro";
+
+  navbar?.classList.toggle("d-none", rotaAuth);
+  footer?.classList.toggle("d-none", rotaAuth);
 
   switch (rota) {
+
+    case "#/login":
+      pageContent.innerHTML = renderLogin();
+      initLogin();
+      break;
+
+    case "#/cadastro":
+      pageContent.innerHTML = renderCadastro();
+      initCadastro();
+      break;
+
+    case "#/medicamentos":
+      pageContent.innerHTML = renderMedicamentos();
+      void initMedicamentos();
+      atualizarMenuAtivo(rota);
+      break;
 
     case "#/prescricoes":
       pageContent.innerHTML = renderPrescricoes();
@@ -101,34 +151,24 @@ function renderPage(): void {
       atualizarMenuAtivo(rota);
       break;
 
-    case "#/historico":
-      pageContent.innerHTML = renderHistorico();
-      initHistorico();
-      atualizarMenuAtivo("#/historico");
-      break;
-
     case "#/dispensacao":
       pageContent.innerHTML = renderDispensacao();
-
       void initDispensacao();
-
-      atualizarMenuAtivo("#/dispensacao");
-
+      atualizarMenuAtivo(rota);
       break;
 
-    case "#/medicamentos":
+    case "#/historico":
+      pageContent.innerHTML = renderHistorico();
+      void initHistorico();
+      atualizarMenuAtivo(rota);
+      break;
+
     default:
-
-      pageContent.innerHTML = renderMedicamentos();
-
-      initMedicamentos();
-
-      atualizarMenuAtivo("#/medicamentos");
-
-      break;
-
+      window.location.hash = "#/login";
+      return;
   }
 
+  document.getElementById("auth-theme-toggle")?.addEventListener("click", toggleTheme);
   window.scrollTo(0, 0);
 }
 
@@ -152,4 +192,9 @@ window.addEventListener("hashchange", renderPage);
    RENDERIZAÇÃO INICIAL
 ========================================== */
 
+initUserMenu();
+window.addEventListener('auth:changed', initUserMenu);
+let sessaoAlterada = false;
+window.addEventListener('auth:changed', () => { sessaoAlterada = true; });
+void authService.obterSessao().then(usuario => { if (!sessaoAlterada && usuario) authStore.definirUsuario(usuario); }).catch(error => console.warn('Sessão indisponível:', error));
 renderPage();

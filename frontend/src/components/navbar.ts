@@ -57,12 +57,15 @@ export function renderNavbar(): string {
 
           </ul>
 
+          <div class="d-flex align-items-center gap-2 flex-wrap">
           <button
             id="theme-toggle"
             class="btn btn-outline-light"
             aria-label="Alternar tema">
             <i class="bi bi-moon-stars"></i>
           </button>
+          <div id="user-menu-container"></div>
+          </div>
 
         </div>
       </div>
