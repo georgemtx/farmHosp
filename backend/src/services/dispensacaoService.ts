@@ -1,31 +1,39 @@
 import { pool } from "../config/db.js";
+
 import * as repository from "../repositories/dispensacaoRepository.js";
+
 import type { DadosDispensacao } from "../domain/types.js";
 
+// Listar dispensações
 export async function listarDispensacoes() {
   return repository.listarDispensacoes();
 }
 
-export async function realizarDispensacao(dados: DadosDispensacao) {
-  const { prescricao_id, usuario_id, medicamentos } = dados;
+// Realizar dispensação
+export async function realizarDispensacao(
+  dados: DadosDispensacao,
+  usuarioId: number,
+) {
+  const { prescricao_id, medicamentos } = dados;
 
   // Validar os dados recebidos
   if (
     !Number.isInteger(prescricao_id) ||
     prescricao_id <= 0 ||
-    !Number.isInteger(usuario_id) ||
-    usuario_id <= 0 ||
+    !Number.isInteger(usuarioId) ||
+    usuarioId <= 0 ||
     !Array.isArray(medicamentos) ||
     medicamentos.length === 0
   ) {
     throw Object.assign(
-      new Error("Informe uma prescrição, um usuário e os medicamentos."),
+      new Error("Informe uma prescrição e os medicamentos."),
       { statusCode: 400 },
     );
   }
 
   const ids = new Set<number>();
 
+  // Validar itens e quantidades
   for (const item of medicamentos) {
     if (
       !item ||
@@ -128,7 +136,7 @@ export async function realizarDispensacao(dados: DadosDispensacao) {
         (prescricao_id, usuario_id, valor_total)
        VALUES ($1, $2, $3)
        RETURNING *`,
-      [prescricao_id, usuario_id, valorTotal],
+      [prescricao_id, usuarioId, valorTotal],
     );
 
     const dispensacaoId = novaDispensacao.rows[0].id;
@@ -153,8 +161,8 @@ export async function realizarDispensacao(dados: DadosDispensacao) {
 
       const estoqueAtualizado = await client.query(
         `UPDATE medicamentos
-        SET estoque = estoque - $1
-        WHERE id = $2 AND estoque >= $1`,
+         SET estoque = estoque - $1
+         WHERE id = $2 AND estoque >= $1`,
         [item.quantidade, prescrito.medicamento_id],
       );
 
@@ -183,6 +191,7 @@ export async function realizarDispensacao(dados: DadosDispensacao) {
 
     const novoStatus = dispensacaoCompleta ? "dispensada" : "parcial";
 
+    // Atualizar status da prescrição
     await client.query(
       `UPDATE prescricoes
        SET status = $1
@@ -196,11 +205,14 @@ export async function realizarDispensacao(dados: DadosDispensacao) {
       mensagem: dispensacaoCompleta
         ? "Prescrição totalmente dispensada."
         : "Dispensação parcial realizada com sucesso.",
+
       dispensacao: novaDispensacao.rows[0],
+
       status_prescricao: novoStatus,
     };
   } catch (erro) {
     await client.query("ROLLBACK");
+
     throw erro;
   } finally {
     client.release();

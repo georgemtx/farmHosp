@@ -14,7 +14,6 @@ export interface ItemDispensacao {
 
 export interface DadosDispensacao {
   prescricao_id: number;
-  usuario_id: number;
   medicamentos: ItemDispensacao[];
 }
 
