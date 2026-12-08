@@ -1,11 +1,15 @@
-// define as rotas de medicamentos.
-
 import { Router } from "express";
+
 import * as controller from "../controllers/medicamentoController.js";
 
-const router = Router(); //organizador de endpoints da API
+import { autenticar } from "../middlewares/autenticacao.js";
 
+const router = Router();
+
+// Listar medicamentos
 router.get("/", controller.listar);
-router.post("/", controller.cadastrar);
+
+// Cadastrar medicamento exige autenticação
+router.post("/", autenticar, controller.cadastrar);
 
 export default router;

@@ -4,6 +4,8 @@ import * as repository from "../repositories/dispensacaoRepository.js";
 
 import type { DadosDispensacao } from "../domain/types.js";
 
+import * as logsService from "./logsService.js";
+
 // Listar dispensações
 export async function listarDispensacoes() {
   return repository.listarDispensacoes();
@@ -198,6 +200,24 @@ export async function realizarDispensacao(
        WHERE id = $2`,
       [novoStatus, prescricao_id],
     );
+
+    // Registrar auditoria da dispensação
+    await logsService.registrarLogComClient(client, {
+      usuario_id: usuarioId,
+      acao: "DISPENSAR",
+      entidade: "dispensacao",
+      entidade_id: dispensacaoId,
+      detalhes: {
+        prescricao_id,
+        quantidade_itens: medicamentos.length,
+        medicamentos: medicamentos.map((item) => ({
+          item_prescricao_id: item.item_prescricao_id,
+          quantidade: item.quantidade,
+        })),
+        valor_total: valorTotal,
+        status_prescricao: novoStatus,
+      },
+    });
 
     await client.query("COMMIT");
 

@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import * as service from "../services/medicamentoService.js";
+import type { RequestAutenticado } from "../middlewares/autenticacao.js";
 
 export async function listar(req: Request, res: Response) {
   try {
@@ -14,7 +15,19 @@ export async function listar(req: Request, res: Response) {
 
 export async function cadastrar(req: Request, res: Response) {
   try {
-    const resultado = await service.cadastrarMedicamento(req.body);
+    const requisicao = req as RequestAutenticado;
+
+    if (!requisicao.usuario) {
+      return res.status(401).json({
+        erro: "Usuário não autenticado.",
+      });
+    }
+
+    const resultado = await service.cadastrarMedicamento(
+      req.body,
+      requisicao.usuario.id,
+    );
+
     res.status(201).json(resultado);
   } catch (erro) {
     const erroApp = erro as Error & { statusCode?: number };

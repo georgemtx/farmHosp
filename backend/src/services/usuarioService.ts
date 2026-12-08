@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 import * as usuarioRepository from "../repositories/usuarioRepository.js";
+import * as logsService from "./logsService.js";
 
 // Obter chave secreta do JWT
 function obterJwtSecret(): string {
@@ -42,12 +43,15 @@ export async function buscarUsuario(id: number) {
 }
 
 // Cadastrar usuário
-export async function cadastrarUsuario(dados: {
-  nome: string;
-  email: string;
-  senha: string;
-  perfil: string;
-}) {
+export async function cadastrarUsuario(
+  dados: {
+    nome: string;
+    email: string;
+    senha: string;
+    perfil: string;
+  },
+  usuarioId: number,
+) {
   const { nome, email, senha, perfil } = dados;
 
   if (
@@ -60,6 +64,10 @@ export async function cadastrarUsuario(dados: {
     !senha
   ) {
     throw criarErro("Preencha todos os campos obrigatórios.", 400);
+  }
+
+  if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+    throw criarErro("Usuário responsável inválido.", 400);
   }
 
   const emailNormalizado = email.trim().toLowerCase();
@@ -85,12 +93,27 @@ export async function cadastrarUsuario(dados: {
 
   const senhaHash = await bcrypt.hash(senha, 10);
 
-  return usuarioRepository.cadastrarUsuario({
+  const novoUsuario = await usuarioRepository.cadastrarUsuario({
     nome: nome.trim(),
     email: emailNormalizado,
     senha_hash: senhaHash,
     perfil,
   });
+
+  // Registrar auditoria
+  await logsService.registrarLog({
+    usuario_id: usuarioId,
+    acao: "CADASTRAR",
+    entidade: "usuario",
+    entidade_id: novoUsuario.id,
+    detalhes: {
+      nome: novoUsuario.nome,
+      email: novoUsuario.email,
+      perfil: novoUsuario.perfil,
+    },
+  });
+
+  return novoUsuario;
 }
 
 // Atualizar usuário
@@ -101,9 +124,14 @@ export async function atualizarUsuario(
     email: string;
     perfil: string;
   },
+  usuarioId: number,
 ) {
   if (!Number.isInteger(id) || id <= 0) {
     throw criarErro("ID de usuário inválido.", 400);
+  }
+
+  if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+    throw criarErro("Usuário responsável inválido.", 400);
   }
 
   const { nome, email, perfil } = dados;
@@ -145,17 +173,36 @@ export async function atualizarUsuario(
     throw criarErro("Este e-mail já está sendo utilizado.", 409);
   }
 
-  return usuarioRepository.atualizarUsuario(id, {
+  const usuarioAtualizado = await usuarioRepository.atualizarUsuario(id, {
     nome: nome.trim(),
     email: emailNormalizado,
     perfil,
   });
+
+  // Registrar auditoria
+  await logsService.registrarLog({
+    usuario_id: usuarioId,
+    acao: "ATUALIZAR",
+    entidade: "usuario",
+    entidade_id: id,
+    detalhes: {
+      nome: usuarioAtualizado.nome,
+      email: usuarioAtualizado.email,
+      perfil: usuarioAtualizado.perfil,
+    },
+  });
+
+  return usuarioAtualizado;
 }
 
 // Desativar usuário
-export async function desativarUsuario(id: number) {
+export async function desativarUsuario(id: number, usuarioId: number) {
   if (!Number.isInteger(id) || id <= 0) {
     throw criarErro("ID de usuário inválido.", 400);
+  }
+
+  if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+    throw criarErro("Usuário responsável inválido.", 400);
   }
 
   const usuario = await usuarioRepository.buscarUsuarioPorId(id);
@@ -168,7 +215,21 @@ export async function desativarUsuario(id: number) {
     throw criarErro("Este usuário já está desativado.", 400);
   }
 
-  return usuarioRepository.desativarUsuario(id);
+  const usuarioDesativado = await usuarioRepository.desativarUsuario(id);
+
+  // Registrar auditoria
+  await logsService.registrarLog({
+    usuario_id: usuarioId,
+    acao: "DESATIVAR",
+    entidade: "usuario",
+    entidade_id: id,
+    detalhes: {
+      nome: usuario.nome,
+      email: usuario.email,
+    },
+  });
+
+  return usuarioDesativado;
 }
 
 // Realizar login
@@ -204,6 +265,17 @@ export async function login(dados: { email: string; senha: string }) {
       expiresIn: "8h",
     },
   );
+
+  // Registrar auditoria
+  await logsService.registrarLog({
+    usuario_id: usuario.id,
+    acao: "LOGIN",
+    entidade: "usuario",
+    entidade_id: usuario.id,
+    detalhes: {
+      email: usuario.email,
+    },
+  });
 
   return {
     mensagem: "Login realizado com sucesso.",

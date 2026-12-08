@@ -8,6 +8,7 @@ import medicamentoRouter from "./routers/medicamentoRouter.js";
 import prescricaoRouter from "./routers/prescricaoRouter.js";
 import dispensacaoRouter from "./routers/dispensacaoRouter.js";
 import usuarioRouter from "./routers/usuarioRouter.js";
+import logsRouter from "./routers/logsRouter.js";
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use("/api/medicamentos", medicamentoRouter);
 app.use("/api/prescricoes", prescricaoRouter);
 app.use("/api/dispensacoes", dispensacaoRouter);
 app.use("/api/usuarios", usuarioRouter);
+app.use("/api/logs", logsRouter);
 
 const PORT = process.env.PORT || 3000;
 

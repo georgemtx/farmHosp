@@ -1,16 +1,20 @@
 import * as repository from "../repositories/medicamentoRepository.js";
+import * as logsService from "./logsService.js";
 
 export async function listarMedicamentos() {
   return repository.listarMedicamentos();
 }
 
-export async function cadastrarMedicamento(dados: {
-  nome: string;
-  lote: string;
-  validade: string;
-  preco: number;
-  estoque: number;
-}) {
+export async function cadastrarMedicamento(
+  dados: {
+    nome: string;
+    lote: string;
+    validade: string;
+    preco: number;
+    estoque: number;
+  },
+  usuarioId: number,
+) {
   const { nome, lote, validade, preco, estoque } = dados;
 
   if (
@@ -31,9 +35,29 @@ export async function cadastrarMedicamento(dados: {
     });
   }
 
-  return repository.cadastrarMedicamento({
+  if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+    throw Object.assign(new Error("Usuário responsável inválido."), {
+      statusCode: 400,
+    });
+  }
+
+  const medicamento = await repository.cadastrarMedicamento({
     ...dados,
     nome: nome.trim(),
     lote: lote.trim(),
   });
+
+  await logsService.registrarLog({
+    usuario_id: usuarioId,
+    acao: "CADASTRAR",
+    entidade: "medicamento",
+    entidade_id: medicamento.id,
+    detalhes: {
+      nome: medicamento.nome,
+      lote: medicamento.lote,
+      estoque: medicamento.estoque,
+    },
+  });
+
+  return medicamento;
 }
