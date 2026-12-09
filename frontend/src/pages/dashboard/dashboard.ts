@@ -909,7 +909,7 @@ export function initDashboard(): void {
 
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-bs-theme"],
+    attributeFilter: ["data-bs-theme", "data-a11y-contrast", "data-a11y-size", "data-a11y-font", "data-a11y-spacing"],
   });
 
   void carregar();

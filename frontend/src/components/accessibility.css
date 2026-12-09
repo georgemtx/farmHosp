@@ -1,0 +1,55 @@
+.a11y-trigger { flex-shrink: 0; }
+.a11y-trigger i { font-size: 1.35rem; }
+.a11y-dialog { width: min(960px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; margin: 12px auto auto; padding: clamp(16px, 3vw, 32px); border: 1px solid var(--fh-border); border-radius: 16px; background: var(--fh-surface); color: var(--fh-text); box-shadow: 0 20px 60px #0004; }
+.a11y-dialog::backdrop { background: rgba(0,0,0,.55); }
+.a11y-header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding-bottom:20px; border-bottom:1px solid var(--fh-border); }
+.a11y-header h2 { font-size:1.25rem; font-weight:700; margin:0 0 6px; }
+.a11y-header p, .a11y-footer small { color:var(--fh-muted); margin:0; }
+.a11y-header button { flex-shrink:0; }
+.a11y-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; padding-block:24px; }
+.a11y-grid fieldset { min-width:0; margin:0; padding:0; border:0; }
+.a11y-grid legend { float:none; font-size:1rem; font-weight:700; margin-bottom:12px; }
+.a11y-options { display:flex; flex-wrap:wrap; gap:8px; }
+.a11y-choice { position:relative; flex:1 1 80px; cursor:pointer; min-width:0; }
+.a11y-choice input { position:absolute; opacity:0; width:1px; height:1px; }
+.a11y-choice-body { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; min-height:52px; height:100%; padding:10px 6px; border:1px solid var(--fh-border); border-radius:8px; font-size:.83rem; overflow-wrap:anywhere; }
+.a11y-choice input:checked + span { border:2px solid var(--fh-link); box-shadow: inset 0 -3px var(--fh-link); font-weight:700; }
+.a11y-choice input:focus-visible + span { outline:3px solid var(--fh-link); outline-offset:3px; }
+.a11y-swatch { display:grid; place-items:center; width:44px; height:44px; border:1px solid #777; border-radius:8px; font-size:1.4rem; font-weight:800; letter-spacing:normal; }
+.a11y-default { background:#fff; color:#111; }.a11y-yellow { background:#ffdf00; color:#000; }.a11y-black { background:#000; color:#fff; }.a11y-black-yellow { background:#000; color:#ffdf00; }
+.a11y-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; border-top:1px solid var(--fh-border); padding-top:16px; }
+.a11y-footer small { flex:1 1 220px; }
+.a11y-reset { min-height:44px; color:var(--fh-link); border:1px solid var(--fh-link); }
+.a11y-reset:hover { background:var(--fh-tint); color:var(--fh-text); }
+@media(max-width:680px){ .a11y-grid{grid-template-columns:1fr;} }
+:root[data-a11y-size="medium"] { font-size:112.5%; }
+:root[data-a11y-size="large"] { font-size:125%; }
+:root[data-a11y-spacing="medium"] body { letter-spacing:.04em; word-spacing:.08em; line-height:1.6; }
+:root[data-a11y-spacing="wide"] body { letter-spacing:.10em; word-spacing:.16em; line-height:1.75; }
+:root[data-a11y-font="sans"] { --a11y-font: Arial, sans-serif; }
+:root[data-a11y-font="serif"] { --a11y-font: Georgia, serif; }
+:root[data-a11y-font="dyslexic"] { --a11y-font: OpenDyslexic, Arial, sans-serif; }
+:root[data-a11y-font]:not([data-a11y-font="default"]) { --bs-body-font-family: var(--a11y-font); }
+:root[data-a11y-font]:not([data-a11y-font="default"]) :is(body, button, input, select, textarea, dialog) { font-family:var(--a11y-font); }
+:root[data-a11y-contrast="yellow"] { --a11y-bg:#ffdf00; --a11y-fg:#000; }
+:root[data-a11y-contrast="black"] { --a11y-bg:#000; --a11y-fg:#fff; }
+:root[data-a11y-contrast="black-yellow"] { --a11y-bg:#000; --a11y-fg:#ffdf00; }
+:root[data-a11y-contrast]:not([data-a11y-contrast="default"]) {
+  --fh-background:var(--a11y-bg); --fh-surface:var(--a11y-bg); --fh-text:var(--a11y-fg); --fh-muted:var(--a11y-fg); --fh-border:var(--a11y-fg); --fh-primary:var(--a11y-fg); --fh-primary-hover:var(--a11y-fg); --fh-link:var(--a11y-fg); --fh-tint:var(--a11y-bg); --fh-accent:var(--a11y-fg); --fh-accent-tint:var(--a11y-bg); --fh-navy:var(--a11y-bg); --fh-hero-end:var(--a11y-bg); --fh-on-brand-muted:var(--a11y-fg); --fh-on-brand-accent:var(--a11y-fg); --fh-success:var(--a11y-fg); --fh-warning:var(--a11y-fg); --fh-danger:var(--a11y-fg); --fh-logo-bg:#fff;
+  --bs-body-bg:var(--a11y-bg); --bs-body-color:var(--a11y-fg); --bs-emphasis-color:var(--a11y-fg); --bs-secondary-color:var(--a11y-fg); --bs-border-color:var(--a11y-fg);
+}
+:root[data-a11y-contrast]:not([data-a11y-contrast="default"]) :is(#app, .modal, .a11y-dialog) :is(header,main,section,article,footer,nav,div,span,p,h1,h2,h3,h4,h5,h6,small,strong,label,legend,a,button,input,select,textarea,th,td,i):not(.a11y-swatch):not(.visually-hidden) { color:var(--a11y-fg) !important; background-color:var(--a11y-bg) !important; background-image:none !important; border-color:var(--a11y-fg) !important; text-shadow:none !important; }
+:root[data-a11y-contrast]:not([data-a11y-contrast="default"]) :is(.fh-brand, .fh-brand-logo) { background:#fff !important; }
+:root[data-a11y-contrast]:not([data-a11y-contrast="default"]) :is(a,button,input,select,textarea):focus-visible { outline:3px solid var(--a11y-fg) !important; outline-offset:3px; }
+:root[data-a11y-contrast]:not([data-a11y-contrast="default"]) :is(a,button):hover { text-decoration:underline; }
+:root[data-a11y-contrast]:not([data-a11y-contrast="default"]) .a11y-choice input:checked + span { outline:2px solid var(--a11y-fg); outline-offset:-2px; }
+@media(max-width:575px) {
+  .fh-navbar-top, .auth-topbar-inner { flex-wrap:wrap; padding-block:10px; gap:8px; }
+  .fh-navbar-actions, .auth-topbar-actions { flex-wrap:wrap; gap:6px; }
+  .auth-portal-label { display:none; }
+}
+:root[data-a11y-size]:not([data-a11y-size="default"]) :is(.fh-navbar-top,.auth-topbar-inner,.fh-navbar-actions,.auth-topbar-actions) { flex-wrap:wrap; }
+:root[data-a11y-contrast]:not([data-a11y-contrast="default"]) .a11y-swatch.a11y-yellow { background:#ffdf00!important;color:#000!important; }
+:root[data-a11y-contrast]:not([data-a11y-contrast="default"]) .a11y-swatch.a11y-black { background:#000!important;color:#fff!important; }
+:root[data-a11y-contrast]:not([data-a11y-contrast="default"]) .a11y-swatch.a11y-black-yellow { background:#000!important;color:#ffdf00!important; }
+:root[data-a11y-contrast]:not([data-a11y-contrast="default"]) .a11y-swatch.a11y-default { background:#fff!important;color:#111!important; }

@@ -1,3 +1,4 @@
+import { renderAccessibilityButton } from "./accessibility";
 import { renderBrand } from "./brand";
 import { DEMO_AVAILABLE, MOCK } from "../services/api.config";
 
@@ -21,6 +22,7 @@ export function renderNavbar(): string {
       <div class="fh-navbar-top fh-wrap">
         ${renderBrand("#/dashboard")}
         <div class="fh-navbar-actions">
+          ${renderAccessibilityButton()}
           <button type="button" id="theme-toggle" class="fh-icon-button" aria-label="Alternar tema">
             <i class="bi bi-moon-stars" aria-hidden="true"></i>
           </button>

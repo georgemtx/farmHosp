@@ -1,3 +1,4 @@
+import { initAccessibility } from "./components/accessibility";
 import { adminAutorizado, initAdmin, renderAdmin } from "./pages/admin/admin";
 import { MOCK } from "./services/api.config";
 import { initUserMenu } from "./components/user-menu";
@@ -43,6 +44,7 @@ import {
 import { initTheme, syncThemeControls, toggleTheme } from "./utils/theme";
 
 import "./pages/auth/auth.css";
+import "./components/accessibility.css";
 
 import { renderLogin, initLogin } from "./pages/auth/login";
 
@@ -188,6 +190,7 @@ function renderPage(): void {
 ========================================== */
 
 initTheme();
+initAccessibility();
 
 document.getElementById("theme-toggle")?.addEventListener("click", toggleTheme);
 

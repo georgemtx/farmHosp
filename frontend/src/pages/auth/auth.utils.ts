@@ -1,3 +1,4 @@
+import { renderAccessibilityButton } from "../../components/accessibility";
 import { renderBrand } from "../../components/brand";
 import { renderFooter } from "../../components/footer";
 import { MOCK } from "../../services/api.config";
@@ -9,6 +10,7 @@ export function renderAuthLayout(content: string, cadastro = false): string {
         ${renderBrand(MOCK ? "#/dashboard" : "#/login")}
         <div class="auth-topbar-actions">
           <span class="auth-portal-label"><i class="bi bi-buildings" aria-hidden="true"></i> Portal do colaborador</span>
+          ${renderAccessibilityButton()}
           <button type="button" id="auth-theme-toggle" class="fh-icon-button" aria-label="Alternar tema">
             <i class="bi bi-moon-stars" aria-hidden="true"></i>
           </button>
