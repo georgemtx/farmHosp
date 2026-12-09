@@ -14,7 +14,7 @@ export async function listarDispensacoes() {
 // Realizar dispensação
 export async function realizarDispensacao(
   dados: DadosDispensacao,
-  usuarioId: number,
+  usuarioId: number | null,
 ) {
   const { prescricao_id, medicamentos } = dados;
 
@@ -22,8 +22,6 @@ export async function realizarDispensacao(
   if (
     !Number.isInteger(prescricao_id) ||
     prescricao_id <= 0 ||
-    !Number.isInteger(usuarioId) ||
-    usuarioId <= 0 ||
     !Array.isArray(medicamentos) ||
     medicamentos.length === 0
   ) {

@@ -2,8 +2,6 @@ import type { Request, Response } from "express";
 
 import * as service from "../services/dispensacaoService.js";
 
-import type { RequestAutenticado } from "../middlewares/autenticacao.js";
-
 // Listar dispensações
 export async function listar(req: Request, res: Response) {
   try {
@@ -22,17 +20,17 @@ export async function listar(req: Request, res: Response) {
 // Cadastrar dispensação
 export async function cadastrar(req: Request, res: Response) {
   try {
-    const requisicao = req as RequestAutenticado;
+    const idInformado = req.header("x-usuario-id");
+    const usuarioId = idInformado ? Number(idInformado) : null;
 
-    if (!requisicao.usuario) {
-      return res.status(401).json({
-        erro: "Usuário não autenticado.",
-      });
-    }
+    const usuarioResponsavel =
+      usuarioId !== null && Number.isInteger(usuarioId) && usuarioId > 0
+        ? usuarioId
+        : null;
 
     const resultado = await service.realizarDispensacao(
       req.body,
-      requisicao.usuario.id,
+      usuarioResponsavel,
     );
 
     res.status(201).json(resultado);

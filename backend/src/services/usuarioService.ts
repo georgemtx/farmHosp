@@ -1,19 +1,8 @@
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 
 import * as usuarioRepository from "../repositories/usuarioRepository.js";
+
 import * as logsService from "./logsService.js";
-
-// Obter chave secreta do JWT
-function obterJwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-
-  if (!secret) {
-    throw new Error("JWT_SECRET não definida.");
-  }
-
-  return secret;
-}
 
 // Criar erros da aplicação
 function criarErro(mensagem: string, statusCode: number) {
@@ -50,7 +39,7 @@ export async function cadastrarUsuario(
     senha: string;
     perfil: string;
   },
-  usuarioId: number,
+  usuarioId: number | null,
 ) {
   const { nome, email, senha, perfil } = dados;
 
@@ -64,10 +53,6 @@ export async function cadastrarUsuario(
     !senha
   ) {
     throw criarErro("Preencha todos os campos obrigatórios.", 400);
-  }
-
-  if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
-    throw criarErro("Usuário responsável inválido.", 400);
   }
 
   const emailNormalizado = email.trim().toLowerCase();
@@ -124,14 +109,10 @@ export async function atualizarUsuario(
     email: string;
     perfil: string;
   },
-  usuarioId: number,
+  usuarioId: number | null,
 ) {
   if (!Number.isInteger(id) || id <= 0) {
     throw criarErro("ID de usuário inválido.", 400);
-  }
-
-  if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
-    throw criarErro("Usuário responsável inválido.", 400);
   }
 
   const { nome, email, perfil } = dados;
@@ -196,13 +177,9 @@ export async function atualizarUsuario(
 }
 
 // Desativar usuário
-export async function desativarUsuario(id: number, usuarioId: number) {
+export async function desativarUsuario(id: number, usuarioId: number | null) {
   if (!Number.isInteger(id) || id <= 0) {
     throw criarErro("ID de usuário inválido.", 400);
-  }
-
-  if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
-    throw criarErro("Usuário responsável inválido.", 400);
   }
 
   const usuario = await usuarioRepository.buscarUsuarioPorId(id);
@@ -255,17 +232,6 @@ export async function login(dados: { email: string; senha: string }) {
     throw criarErro("E-mail ou senha incorretos.", 401);
   }
 
-  const token = jwt.sign(
-    {
-      id: usuario.id,
-      perfil: usuario.perfil,
-    },
-    obterJwtSecret(),
-    {
-      expiresIn: "8h",
-    },
-  );
-
   // Registrar auditoria
   await logsService.registrarLog({
     usuario_id: usuario.id,
@@ -279,7 +245,6 @@ export async function login(dados: { email: string; senha: string }) {
 
   return {
     mensagem: "Login realizado com sucesso.",
-    token,
     usuario: {
       id: usuario.id,
       nome: usuario.nome,
