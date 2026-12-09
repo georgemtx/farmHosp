@@ -1,34 +1,25 @@
 import { authStore } from "../../store/auth.store";
 import { authService } from "../../services/auth.service";
+import { DEMO_AVAILABLE, MOCK } from "../../services/api.config";
 
 import type {
   LoginDTO,
 } from "../../types/auth.types";
 
 import {
-  renderAuthVisual,
+  renderAuthLayout,
   renderPassword,
   initPasswordToggle,
   exibirAuthFeedback,
 } from "./auth.utils";
 
 export function renderLogin(): string {
-  return `
-    <main class="auth-page">
-
-      ${renderAuthVisual()}
-
-      <section class="auth-form-side">
-        <div class="auth-topbar"><a href="#/dashboard" class="auth-back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar ao início</a><button type="button" id="auth-theme-toggle" class="auth-theme-button" aria-label="Alternar tema"><i class="bi bi-circle-half" aria-hidden="true"></i></button></div>
-
-        <div class="auth-form-container">
-
-          <header class="auth-header"><div class="auth-user-icon"><i class="bi bi-person" aria-hidden="true"></i></div>
-
-            <h2>Bem-vindo de volta</h2>
-
-            <p>Acesse sua conta para continuar.</p>
-
+  return renderAuthLayout(`
+          <header class="auth-header">
+            <div class="auth-user-icon"><i class="bi bi-person" aria-hidden="true"></i></div>
+            <span class="fh-eyebrow">Acesso ao sistema</span>
+            <h1 id="auth-title">Bem-vindo de volta</h1>
+            <p>Entre com suas credenciais para acessar o VidaMed.</p>
           </header>
 
           <div
@@ -41,18 +32,14 @@ export function renderLogin(): string {
             <div class="auth-field">
 
               <label for="login-usuario">
-                E-mail ou matrícula
+                E-mail institucional
               </label>
 
-              <input
-                type="text"
-                class="form-control"
-                id="login-usuario"
-                name="usuario"
-                placeholder="Informe seu e-mail ou matrícula"
-                autocomplete="username"
-                required
-              />
+              <div class="auth-input-wrapper">
+                <i class="bi bi-envelope auth-field-icon" aria-hidden="true"></i>
+                <input type="email" id="login-usuario" name="usuario"
+                  placeholder="nome@hospital.com.br" autocomplete="username" required />
+              </div>
 
             </div>
 
@@ -76,7 +63,7 @@ export function renderLogin(): string {
               id="login-submit"
               class="auth-submit"
             >
-              Entrar
+              Entrar no VidaMed <i class="bi bi-arrow-right" aria-hidden="true"></i>
             </button>
 
           </form>
@@ -91,22 +78,16 @@ export function renderLogin(): string {
 
           </div>
 
-          <footer class="auth-footer">
-
-            <i class="bi bi-shield-check"></i>
-
-            <span>
-              Uso exclusivo de colaboradores autorizados.
-            </span>
-
-          </footer>
-
-        </div>
-
-      </section>
-
-    </main>
-  `;
+          <div class="auth-footer">
+            <i class="bi bi-shield-check" aria-hidden="true"></i>
+            <span>Uso exclusivo de colaboradores autorizados.</span>
+          </div>
+          ${MOCK || DEMO_AVAILABLE ? `
+            <a class="auth-demo-link" href="${MOCK ? "#/dashboard" : "?demo=1#/dashboard"}">
+              <i class="bi bi-grid" aria-hidden="true"></i> Explorar demonstração
+              <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </a>` : ""}
+  `);
 }
 
 export function initLogin(): void {
@@ -199,7 +180,7 @@ export function initLogin(): void {
 
       if (form.isConnected) {
         submit.disabled = false;
-        submit.textContent = "Entrar";
+        submit.innerHTML = 'Entrar no VidaMed <i class="bi bi-arrow-right" aria-hidden="true"></i>';
       }
     }
   });

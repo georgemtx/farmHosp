@@ -1,9 +1,9 @@
 import Chart from "chart.js/auto";
+import { MOCK } from "../../services/api.config";
 
 import {
   dashboardService,
 } from "../../services/dashboard.service";
-import { MOCK } from "../../services/api.config";
 
 import {
   authStore,
@@ -173,12 +173,10 @@ export function renderDashboard(): string {
   return `
     <main class="container-xl dashboard-page">
 
-      <header class="dashboard-header">
-
-        <div>
-
+      <header class="dashboard-header dashboard-hero">
+        <div class="dashboard-hero-copy">
+          <span class="fh-eyebrow">Operação farmacêutica</span>
           <h1>Visão Geral</h1>
-
           <p>
             ${
               nome
@@ -187,22 +185,16 @@ export function renderDashboard(): string {
             }
             Acompanhe a operação farmacêutica hospitalar.
           </p>
-
+          ${MOCK ? '<span class="dashboard-demo"><i class="bi bi-info-circle" aria-hidden="true"></i> Demonstração · dados fictícios</span>' : ""}
         </div>
-
-        <button
-          type="button"
-          class="btn dashboard-refresh"
-          id="dashboard-refresh"
-        >
-          <i
-            class="bi bi-arrow-clockwise"
-            aria-hidden="true"
-          ></i>
-
-          Atualizar
-        </button>
-
+        <div class="dashboard-hero-actions">
+          <a href="#/dispensacao" class="btn dashboard-start">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Nova dispensação
+          </a>
+          <button type="button" class="btn dashboard-refresh" id="dashboard-refresh">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Atualizar
+          </button>
+        </div>
       </header>
 
       <div
@@ -211,28 +203,17 @@ export function renderDashboard(): string {
         aria-live="polite"
       ></div>
 
-      ${
-        MOCK
-          ? `
-            <div class="dashboard-demo">
-              Ambiente de demonstração — dados fictícios.
-            </div>
-          `
-          : ""
-      }
-
       <!-- INDICADORES -->
 
-      <section
-        class="row g-3 mb-4"
-        aria-label="Indicadores operacionais"
-      >
+      <section class="mb-4" aria-labelledby="dashboard-indicators">
+        <h2 class="dashboard-section-title" id="dashboard-indicators">Indicadores operacionais</h2>
+        <div class="row g-3">
 
         ${renderIndicador(
           "dashboard-medicamentos",
           "Medicamentos cadastrados",
           "bi-capsule",
-          "dashboard-icon-green",
+          "dashboard-icon-blue",
           "#/medicamentos"
         )}
 
@@ -256,10 +237,11 @@ export function renderDashboard(): string {
           "dashboard-alertas",
           "Alertas de estoque",
           "bi-exclamation-triangle",
-          "dashboard-icon-orange",
+          "dashboard-icon-red",
           "#/medicamentos"
         )}
 
+        </div>
       </section>
 
       <!-- GRÁFICO E ALERTAS -->
@@ -376,11 +358,11 @@ export function renderDashboard(): string {
 
               <tr>
                 <th scope="col">Registro</th>
-                <th scope="col">Prescrição</th>
+                <th scope="col">Paciente</th>
                 <th scope="col">Leito</th>
                 <th scope="col">Data e hora</th>
                 <th scope="col">Valor total</th>
-                <th scope="col">Registro</th>
+                <th scope="col">Status</th>
               </tr>
 
             </thead>
@@ -510,18 +492,9 @@ function renderizarGrafico(
 
   grafico?.destroy();
 
-  const darkMode =
-    document.documentElement.getAttribute(
-      "data-bs-theme"
-    ) === "dark";
-
-  const corTexto = darkMode
-    ? "#a8b8c5"
-    : "#64748b";
-
-  const corGrid = darkMode
-    ? "#30434f"
-    : "#e2e8f0";
+  const tema = getComputedStyle(document.documentElement);
+  const corTexto = tema.getPropertyValue("--fh-muted").trim();
+  const corGrid = tema.getPropertyValue("--fh-border").trim();
 
   const resumo = document.getElementById(
     "dashboard-chart-summary"
@@ -553,9 +526,7 @@ function renderizarGrafico(
             (item) => item.quantidade
           ),
 
-          backgroundColor: darkMode
-            ? "#2dd4bf"
-            : "#087f72",
+          backgroundColor: tema.getPropertyValue("--fh-link").trim(),
 
           borderRadius: 6,
           maxBarThickness: 38,
@@ -636,6 +607,11 @@ function renderizarAlertas(
   }
 
   const status = {
+    ESTOQUE_BAIXO: {
+      texto: "Estoque baixo",
+      classe: "dashboard-warning",
+    },
+
     SEM_ESTOQUE: {
       texto: "Sem estoque",
       classe: "dashboard-danger",
@@ -725,7 +701,7 @@ function renderizarHistorico(
         </strong>
       </td>
 
-      <td>#${escapeHtml(String(item.prescricaoId))}</td>
+      <td>${escapeHtml(item.paciente)}</td>
 
       <td>
         <span class="dashboard-bed">
@@ -742,7 +718,7 @@ function renderizarHistorico(
       <td>
         <span class="dashboard-success-status">
           <i class="bi bi-check-circle"></i>
-          Registrada
+          Concluída
         </span>
       </td>
 
@@ -933,7 +909,7 @@ export function initDashboard(): void {
 
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-bs-theme"],
+    attributeFilter: ["data-bs-theme", "data-a11y-contrast", "data-a11y-size", "data-a11y-font", "data-a11y-spacing"],
   });
 
   void carregar();

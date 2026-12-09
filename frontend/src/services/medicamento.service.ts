@@ -32,7 +32,7 @@ async function request<T>(
 
   if (!response.ok) {
     throw new Error(
-      data?.erro ?? data?.message ?? `Erro na API (${response.status}).`
+      data?.message ?? "Erro na comunicação com a API."
     );
   }
 

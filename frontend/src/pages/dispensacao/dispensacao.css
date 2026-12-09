@@ -1,14 +1,9 @@
 
 .dispensacao-page {
-  max-width: 1440px;
+  max-width: var(--fh-width);
   width: 100%;
-  padding: 32px;
+  padding: 32px var(--fh-gutter);
   margin: 0 auto;
-}
-
-.dispensacao-page h1 {
-  font-size: 2rem;
-  color: var(--fh-text);
 }
 
 .dispensacao-page .form-control {

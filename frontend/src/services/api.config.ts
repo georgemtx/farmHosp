@@ -1,8 +1,11 @@
 export const API_URL = (
   import.meta.env.VITE_API_URL ?? "https://farmahosp-backend.onrender.com/api"
 ).replace(/\/+$/, "");
+export const DEMO_AVAILABLE =
+  import.meta.env.DEV && import.meta.env.VITE_USE_MOCK === undefined;
 export const MOCK =
-  !import.meta.env.PROD && import.meta.env.VITE_USE_MOCK === "true";
+  import.meta.env.VITE_USE_MOCK === "true" ||
+  (DEMO_AVAILABLE && new URLSearchParams(window.location.search).get("demo") === "1");
 export async function apiFetch(
   path: string,
   options: RequestInit = {},

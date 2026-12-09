@@ -1,26 +1,12 @@
-export type StatusPrescricao = "pendente" | "parcial" | "dispensada";
-
+import type { Medicamento } from './medicamento.types';
 export interface ItemPrescricao {
-  itemPrescricaoId: number | null;
-  medicamentoId: number;
-  nome: string;
-  lote: string;
-  validade: string;
-  preco: number;
-  estoque: number;
-  quantidadePrescrita: number;
-  quantidadeDispensada: number;
-  quantidadeRestante: number;
+  id: number; nomeMedicamento: string; dosagem: string;
+  quantidade: number; quantidadeDispensada: number; lotes: Medicamento[];
 }
-
 export interface PrescricaoMedica {
-  id: number;
-  leito?: string;
-  leitoId?: number;
-  status: StatusPrescricao;
-  criadoEm?: string;
-  medicamentos: ItemPrescricao[];
+  id: number; medico: { id: number; nome: string; especialidade: string };
+  paciente: { id: number; nome: string; leito: string; setor: string };
+  status: 'PENDENTE' | 'PARCIALMENTE_DISPENSADA' | 'DISPENSADA' | 'CANCELADA';
+  criadoEm: string; medicamentos: ItemPrescricao[];
 }
-
-export const aberta = (p: PrescricaoMedica): boolean =>
-  p.status === "pendente" || p.status === "parcial";
+export const aberta = (p: PrescricaoMedica) => p.status === 'PENDENTE' || p.status === 'PARCIALMENTE_DISPENSADA';

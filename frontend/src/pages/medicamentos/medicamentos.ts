@@ -16,6 +16,7 @@ import type {
 
 const statusLabels: Record<MedicamentoStatus, string> = {
   DISPONIVEL: "Disponível",
+  ESTOQUE_BAIXO: "Estoque baixo",
   SEM_ESTOQUE: "Sem estoque",
   VENCIDO: "Vencido"
 };
@@ -256,10 +257,11 @@ export function renderMedicamentos(): string {
            CABEÇALHO
       ======================================= -->
 
-      <header class="catalogo-header">
+      <header class="catalogo-header fh-section-header">
 
         <div>
 
+          <span class="fh-eyebrow">Estoque e lotes</span>
           <h1>Medicamentos</h1>
 
           <p>Controle de estoque e lotes</p>
@@ -331,15 +333,15 @@ export function renderMedicamentos(): string {
 
         </div>
 
-        <!-- Sem estoque -->
+        <!-- Estoque baixo -->
         <div class="col-12 col-sm-4">
 
           <article class="indicador-card">
 
-            <span>Sem estoque</span>
+            <span>Estoque baixo</span>
 
             <strong
-              id="total-sem-estoque"
+              id="total-baixo"
               class="metric-warning">
 
               00
@@ -804,9 +806,9 @@ export function initMedicamentos(): void {
       "#total-disponiveis"
     );
 
-  const totalSemEstoque =
+  const totalBaixo =
     document.querySelector<HTMLElement>(
-      "#total-sem-estoque"
+      "#total-baixo"
     );
 
   const totalVencidos =
@@ -832,7 +834,7 @@ export function initMedicamentos(): void {
     !tableInfo ||
     !modalElement ||
     !totalDisponiveis ||
-    !totalSemEstoque ||
+    !totalBaixo ||
     !totalVencidos ||
     !contadorCarrinho
   ) {
@@ -860,7 +862,7 @@ export function initMedicamentos(): void {
     tableInfo,
     modalElement,
     totalDisponiveis,
-    totalSemEstoque,
+    totalBaixo,
     totalVencidos,
     contadorCarrinho
   };
@@ -953,7 +955,7 @@ export function initMedicamentos(): void {
 
   async function carregarIndicadores(): Promise<void> {
 
-    const [disponiveis, semEstoque, vencidos] =
+    const [disponiveis, baixo, vencidos] =
       await Promise.all([
 
         medicamentoService.listar({
@@ -963,7 +965,7 @@ export function initMedicamentos(): void {
         }),
 
         medicamentoService.listar({
-          status: "SEM_ESTOQUE",
+          status: "ESTOQUE_BAIXO",
           page: 1,
           limit: 1
         }),
@@ -982,8 +984,8 @@ export function initMedicamentos(): void {
       disponiveis.pagination.total
     ).padStart(2, "0");
 
-    elementos.totalSemEstoque.textContent = String(
-      semEstoque.pagination.total
+    elementos.totalBaixo.textContent = String(
+      baixo.pagination.total
     ).padStart(2, "0");
 
     elementos.totalVencidos.textContent = String(

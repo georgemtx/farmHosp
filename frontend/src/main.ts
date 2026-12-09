@@ -1,6 +1,6 @@
+import { initAccessibility } from "./components/accessibility";
 import { adminAutorizado, initAdmin, renderAdmin } from "./pages/admin/admin";
 import { MOCK } from "./services/api.config";
-import "./components/user-menu.css";
 import { initUserMenu } from "./components/user-menu";
 import { authStore } from "./store/auth.store";
 import { authService } from "./services/auth.service";
@@ -8,14 +8,14 @@ import {
   renderPrescricoes,
   initPrescricoes,
 } from "./pages/prescricoes/prescricoes";
-import "./pages/prescricoes/prescricoes.css";
-import "./pages/dashboard/dashboard.css";
-
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
-import "bootstrap";
+import { Collapse } from "bootstrap";
 
 import "./styles/global.css";
+import "./components/user-menu.css";
+import "./pages/prescricoes/prescricoes.css";
+import "./pages/dashboard/dashboard.css";
 import "./pages/medicamentos/medicamentos.css";
 import "./pages/dispensacao/dispensacao.css";
 import "./pages/historico/historico.css";
@@ -41,9 +41,10 @@ import {
   initDispensacao,
 } from "./pages/dispensacao/dispensacao";
 
-import { initTheme, toggleTheme } from "./utils/theme";
+import { initTheme, syncThemeControls, toggleTheme } from "./utils/theme";
 
 import "./pages/auth/auth.css";
+import "./components/accessibility.css";
 
 import { renderLogin, initLogin } from "./pages/auth/login";
 
@@ -119,6 +120,8 @@ function renderPage(): void {
 
   navbar?.classList.toggle("d-none", rotaAuth);
   footer?.classList.toggle("d-none", rotaAuth);
+  const menu = document.getElementById("navbarMenu");
+  if (menu) Collapse.getInstance(menu)?.hide();
 
   switch (rota) {
     case "#/dashboard":
@@ -178,6 +181,7 @@ function renderPage(): void {
   document
     .getElementById("auth-theme-toggle")
     ?.addEventListener("click", toggleTheme);
+  syncThemeControls();
   window.scrollTo(0, 0);
 }
 
@@ -186,6 +190,7 @@ function renderPage(): void {
 ========================================== */
 
 initTheme();
+initAccessibility();
 
 document.getElementById("theme-toggle")?.addEventListener("click", toggleTheme);
 
