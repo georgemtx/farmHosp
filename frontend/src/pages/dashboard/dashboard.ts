@@ -3,6 +3,7 @@ import Chart from "chart.js/auto";
 import {
   dashboardService,
 } from "../../services/dashboard.service";
+import { MOCK } from "../../services/api.config";
 
 import {
   authStore,
@@ -211,7 +212,7 @@ export function renderDashboard(): string {
       ></div>
 
       ${
-        import.meta.env.VITE_USE_MOCK === "true"
+        MOCK
           ? `
             <div class="dashboard-demo">
               Ambiente de demonstração — dados fictícios.
@@ -375,11 +376,11 @@ export function renderDashboard(): string {
 
               <tr>
                 <th scope="col">Registro</th>
-                <th scope="col">Paciente</th>
+                <th scope="col">Prescrição</th>
                 <th scope="col">Leito</th>
                 <th scope="col">Data e hora</th>
                 <th scope="col">Valor total</th>
-                <th scope="col">Status</th>
+                <th scope="col">Registro</th>
               </tr>
 
             </thead>
@@ -635,11 +636,6 @@ function renderizarAlertas(
   }
 
   const status = {
-    ESTOQUE_BAIXO: {
-      texto: "Estoque baixo",
-      classe: "dashboard-warning",
-    },
-
     SEM_ESTOQUE: {
       texto: "Sem estoque",
       classe: "dashboard-danger",
@@ -729,7 +725,7 @@ function renderizarHistorico(
         </strong>
       </td>
 
-      <td>${escapeHtml(item.paciente)}</td>
+      <td>#${escapeHtml(String(item.prescricaoId))}</td>
 
       <td>
         <span class="dashboard-bed">
@@ -746,7 +742,7 @@ function renderizarHistorico(
       <td>
         <span class="dashboard-success-status">
           <i class="bi bi-check-circle"></i>
-          Concluída
+          Registrada
         </span>
       </td>
 

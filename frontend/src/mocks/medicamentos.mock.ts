@@ -44,7 +44,7 @@ const registros: MedicamentoData[] = [
     validade: dataRelativa(90),
     preco: 2.50,
     estoque: 5,
-    status: "ESTOQUE_BAIXO",
+    status: "DISPONIVEL",
     criadoEm: new Date().toISOString()
   },
   {

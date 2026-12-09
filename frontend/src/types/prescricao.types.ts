@@ -15,9 +15,10 @@ export interface ItemPrescricao {
 
 export interface PrescricaoMedica {
   id: number;
-  leito: string;
+  leito?: string;
+  leitoId?: number;
   status: StatusPrescricao;
-  criadoEm: string;
+  criadoEm?: string;
   medicamentos: ItemPrescricao[];
 }
 

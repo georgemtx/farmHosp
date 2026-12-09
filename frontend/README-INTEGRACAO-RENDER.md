@@ -1,51 +1,36 @@
-# FarmaHosp — integração com API Render sem JWT
+# FarmaHosp — integração frontend/backend verificada no código
 
-Esta versão parte do ZIP revisado enviado no projeto. Preserva HTML, CSS, TypeScript, Bootstrap, Vite, Chart.js e imagens locais. O contrato JSON real **não foi confirmado**: o ambiente de revisão não resolveu o DNS de farmahosp-backend.onrender.com. Os adaptadores usam o contrato anterior do frontend e alguns aliases comuns em snake_case; não são prova da compatibilidade com a API publicada.
+## Configuração
 
-## Executar
+O cliente usa `VITE_API_URL` ou, por padrão, `https://farmahosp-backend.onrender.com/api`. `VITE_USE_MOCK=true` só ativa dados de demonstração em desenvolvimento; o build de produção sempre consulta a API.
 
-1. Extraia o ZIP e entre na pasta frontend (que contém package.json).
-2. `npm ci` e `Copy-Item .env.example .env` no PowerShell. Se já existir `.env`, atualize-o manualmente em vez de sobrescrever.
-3. `npm run build` e `npm run dev`. Acesse `http://localhost:5173/#/login`.
-4. Use conta de teste autorizada pelo backend. Não use pacientes reais para homologação.
+Execute `npm ci`, configure `VITE_API_URL` quando necessário e rode `npm run build` ou `npm run dev` dentro de `frontend/`. Não coloque segredos em variáveis `VITE_*`.
 
-```env
-VITE_API_URL=https://farmahosp-backend.onrender.com/api
-VITE_USE_MOCK=false
-```
+## Rotas implementadas pelo backend
 
-Para usar dados fictícios, altere VITE_USE_MOCK=true e reinicie Vite. O modo mock não simula a autenticação real e não efetua dispensação real. A navegação no mock começa em #/dashboard quando não há hash. Não existe fallback automático para mocks em produção.
+As rotas abaixo são montadas pelo servidor sob `/api`. As listas retornam arrays JSON diretos; os parâmetros de paginação enviados pelo cliente são ignorados pelo backend.
 
-## Endpoints e hipóteses a validar
+| Método | Rota | Contrato observado |
+|---|---|---|
+| POST | `/usuarios/login` | Envia `{ usuario, senha }`; retorna `{ usuario: { id, nome, email, matricula, unidade, perfil } }`. Login aceita e-mail ou matrícula; não retorna token. |
+| POST | `/usuarios` | Envia `{ nome, email, matricula, unidade, perfil, senha }`; retorna `{ id, status, message }`. |
+| GET | `/medicamentos` | Array de registros com `id`, `nome`, `lote`, `validade`, `preco`, `estoque`. |
+| POST | `/medicamentos` | Envia `{ nome, lote, validade, preco, estoque }`; retorna o registro criado. |
+| GET | `/prescricoes` | Array de prescrições abertas, com `status`, `criado_em` e `medicamentos` contendo `medicamento_id`, `quantidade_prescrita`, `quantidade_dispensada`, `quantidade_restante`, `nome`, `lote`, `validade`, `preco` e `estoque`. |
+| GET | `/dispensacoes` | Array com `id`, `prescricao_id`, `leito`, `valor_total`, `criado_em` e `total_itens`. |
+| POST | `/dispensacoes` | Envia `{ prescricao_id, medicamentos: [{ item_prescricao_id, quantidade }] }`; aceita `x-usuario-id` opcional e retorna `{ mensagem, dispensacao, status_prescricao }`. |
+| GET | `/logs?limite=...` | Array de logs com `usuario_id`, `usuario_nome`, `acao`, `entidade`, `entidade_id`, `detalhes` e `criado_em`; o limite padrão é 100 e o máximo é 500. |
+| GET/PUT/PATCH | `/usuarios`, `/usuarios/:id`, `/usuarios/:id/desativar` | O PUT exige `nome`, `email`, `matricula`, `unidade` e `perfil`; o PATCH desativa. |
 
-- POST /usuarios/login: envia `{email, senha}` (hipótese anterior); aceita `{usuario: {...}}`, `{user: {...}}`, usuário direto ou envelope `data`. Não exige token. O usuário precisa conter id, nome e perfil/role; unidade e matrícula podem estar ausentes. Identificação em memória, novo login ao recarregar. Logout local, sem revogação de sessão de servidor. Confirmar formato real com equipe.
-- POST /usuarios: usa DTO existente `{nome,email,matricula,unidade,perfil,senha}`. Confirmar se a rota é pública ou requer admin e quais campos são obrigatórios. Não oferece perfil ADMIN no formulário de cadastro. Backend deve impedir escalada de privilégios.
-- GET /medicamentos e POST /medicamentos: adaptador aceita id, nome, lote, validade, preco/preco_unitario, estoque e criadoEm/criado_em; números decimais em string aceitos. POST conserva `{nome,lote,validade,preco,estoque}`. Validar resposta do cadastro; frontend espera registro criado.
-- GET /prescricoes: usa listagem inclusive para localizar ID. O adaptador exige médico, paciente/leito, status, itens, quantidade prescrita, quantidade dispensada e lotes identificáveis. Não deduz quantidade dispensada, nem associa lotes por aproximação; ambiguidades bloqueiam dispensação. Confirmar formato real em src/services/adapters.ts.
-- POST /dispensacoes: conserva `{prescricaoId,pacienteId,leito,itens:[{itemPrescricaoId,medicamentoId,quantidade}]}`. Confirmar nomes, significado dos IDs, retorno e transação no banco. Envia Idempotency-Key; a garantia depende do backend. Em resultado incerto, bloqueia reenvio nesta aba (marcador sem dados de pacientes em sessionStorage), inclusive após recarregar. Somente após reconciliação pela equipe técnica, remover `farmahosp:dispensacao-pendente` da sessionStorage. Não é substituto de idempotência server-side e não cobre outras abas/dispositivos.
-- GET /dispensacoes: histórico exige registros com paciente, médico, itens, valores e data. Adaptação do retorno real pode ser necessária; não inventa preço, ID ou quantidade. 
-- Dashboard: combina as três listagens, calcula indicadores e últimos 7 dias (America/Fortaleza). Confirme semântica dos status, fuso hospitalar, completude das listagens e escopo por unidade. Lista apenas registros autorizados retornados pela API. Não consulta `/dashboard/resumo`.
-- GET /usuarios, GET /usuarios/:id, PUT /usuarios/:id, PATCH /usuarios/:id/desativar e GET /logs?limite=50: telas administrativas condicionadas ao perfil ADMIN ou ADMINISTRADOR. Campos de edição de nome/e-mail e apresentação de logs são provisórios; confirmar payload PUT e estrutura de auditoria. Cadastro reaproveita a tela existente. Não há rota de exclusão.
-- Listagens aceitam arrays diretos, envelope data ou chave nomeada, com `pagination.page` e `pagination.totalPages` quando fornecidos. Sem metadados, assume listagem completa; confirmar com o backend para evitar indicadores incompletos.
+O frontend converte números PostgreSQL recebidos como strings, não preenche nomes de pacientes/médicos ausentes e apresenta apenas os dados que as listagens realmente retornam. A API de medicamentos não envia status: a interface só classifica validade vencida e estoque zero com base nos campos existentes, sem inventar um limite de “estoque baixo”. O histórico não recebe itens detalhados: `total_itens` é a contagem de linhas dispensadas, não a quantidade de unidades.
 
-## Segurança e homologação
+## Bloqueios que dependem do backend
 
-O cliente HTTP não envia Authorization nem cookies. A seleção de perfil, guard de navegação e menu administrativo são controles de interface, **não segurança de servidor**. Sem autorização efetiva no backend, usar exclusivamente dados fictícios em ambiente de testes, nunca informações reais de pacientes. Antes de produção, o servidor deve autenticar e autorizar cada operação, proteger dados por perfil/unidade e registrar autoria confiável. CORS não substitui autorização; deve aceitar a origem do frontend, Content-Type e Idempotency-Key, além de GET/POST/PUT/PATCH/OPTIONS. Erros HTTP 401/403 são exibidos pelos serviços; não existe evento de expiração JWT.
+- **Dispensação:** `GET /prescricoes` não retorna `item_prescricao_id`, embora `POST /dispensacoes` exija esse ID. O frontend não tenta deduzi-lo de `medicamento_id` e bloqueia a seleção/baixa dos itens sem identificador. Menor alteração necessária: incluir `ip.id AS item_prescricao_id` na consulta de prescrições. A consulta também agrega dispensações por `medicamento_id`; para linhas repetidas do mesmo medicamento, o saldo deve ser correlacionado pelo ID individual do item.
+- **Dados de prescrições:** a rota não inclui nome de paciente/médico nem faz JOIN com `leitos`. Ela retorna `SELECT *` da prescrição: se a tabela tiver `leito`, esse valor aparece; se tiver `leito_id`, a identificação textual não é fornecida.
+- **Autenticação/autorização:** o login só retorna os dados do usuário e o estado local do frontend é perdido ao recarregar. O servidor não monta middleware de autenticação/autorização nas rotas. A proteção de navegação e o cabeçalho `x-usuario-id` não são controles de segurança; autorização efetiva deve ser feita no backend.
+- **Cadastro de medicamentos:** o controller exige `req.usuario`, mas `medicamentoRouter` não aplica `autenticar`; o POST, portanto, não recebe essa propriedade pelas rotas atuais e responde 401. O frontend não consegue corrigir isso sem mudança no backend.
+- **Esquema SQL:** os scripts versionados não correspondem a várias consultas atuais: não definem `leitos`/`leito_id`; `usuarios` não tem `matricula`/`unidade` e limita `perfil` a valores minúsculos, diferentes dos valores maiúsculos aceitos pelo service; `itens_dispensacao` usa `medicamento_id` em vez de `item_prescricao_id`; o constraint de status não permite `parcial`; e `dispensacoes.prescricao_id` é `UNIQUE` apesar do fluxo parcial criar mais de um registro. O script também declara `dispensacoes.leito NOT NULL`, campo não enviado no INSERT atual. A compatibilidade com a base implantada precisa ser confirmada pela equipe backend.
+- **Idempotência:** `POST /dispensacoes` não implementa `Idempotency-Key`; o frontend não envia esse cabeçalho.
 
-Validar: login sem token, credenciais inválidas, logout local, recarregamento, 401/403, CORS, estoque/validade, prescrição e limites, baixa atômica, histórico, duplicidade, dashboard, tema e dispositivos móveis. Testar POST apenas em ambiente e dados de teste autorizados.
-
-## Resultado da revisão anterior (referência histórica)
-
-- Verificação preliminar TypeScript 5.8.3 em strict, com declarações auxiliares temporárias para Vite/Bootstrap/Chart.js, pois o cache npm não continha todas as dependências. Nenhuma declaração auxiliar foi incluída no projeto.
-- `npm ci --offline` falhou (ENOTCACHED zod). Build Vite e testes browser/E2E não realizados.
-- Não foi possível consultar os contratos JSON da API publicada. Nenhuma operação de escrita foi realizada contra o Render. A validação real permanece pendente.
-- Os READMEs anteriores foram preservados como registro do contrato original, mas este documento é a referência de integração atual.
-
-## Alterações desta versão sem JWT
-
-- Removidos token, setter, cabeçalho Bearer, exigência de token no login e evento de expiração JWT.
-- Mantido usuário em memória, sem armazenamento de senha. Guard local preservado para navegação.
-- Aviso de segurança na área administrativa.
-- URL do Render e modo mock preservados. Contrato do login continua pendente de confirmação.
-
-- Verificação desta versão: TypeScript 5.8.3 strict com declarações auxiliares temporárias, sem erros. npm ci offline falhou por zod não disponível em cache. Build Vite e testes de API não realizados nesta versão.
+Nenhuma dessas limitações foi contornada com IDs inventados, nomes fictícios ou alterações no backend. A validação local executada é o TypeScript e o build Vite; não houve conexão a uma base/API implantada nem execução de uma dispensação real.

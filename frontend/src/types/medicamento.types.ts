@@ -1,6 +1,5 @@
 export type MedicamentoStatus =
   | "DISPONIVEL"
-  | "ESTOQUE_BAIXO"
   | "SEM_ESTOQUE"
   | "VENCIDO";
 
@@ -12,7 +11,7 @@ export interface Medicamento {
   preco: number;
   estoque: number;
   status: MedicamentoStatus;
-  criadoEm: string;
+  criadoEm?: string;
 }
 
 export interface CriarMedicamentoDTO {

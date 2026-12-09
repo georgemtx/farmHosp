@@ -2,41 +2,33 @@
 import type { Medicamento } from "./medicamento.types";
 
 export interface ItemCarrinho {
+  itemPrescricaoId: number;
   medicamento: Medicamento;
   quantidade: number;
+  quantidadeRestante: number;
 }
 
 export interface ItemDispensacaoDTO {
-  itemPrescricaoId: number;
-  medicamentoId: number;
+  item_prescricao_id: number;
   quantidade: number;
 }
 
 export interface CriarDispensacaoDTO {
-  prescricaoId: number;
-  pacienteId: number;
-  leito: string;
-  itens: ItemDispensacaoDTO[];
+  prescricao_id: number;
+  medicamentos: ItemDispensacaoDTO[];
 }
 
-export interface ItemDispensacaoResponse {
-  itemPrescricaoId?: number;
-  medicamentoId: number;
-  nome: string;
-  lote: string;
-  quantidade: number;
-  precoUnitario: number;
-  subtotal: number;
+export interface DispensacaoRegistroResponse {
+  id: number;
+  prescricao_id: number;
+  usuario_id: number | null;
+  valor_total: number | string;
+  criado_em: string;
 }
 
 export interface DispensacaoResponse {
-  prescricaoId: number;
-  pacienteNome?: string;
-  pacienteId?: number;
-  id: number;
-  leito: string;
-  valorTotal: number;
-  criadoEm: string;
-  itens: ItemDispensacaoResponse[];
+  mensagem: string;
+  dispensacao: DispensacaoRegistroResponse;
+  status_prescricao: "parcial" | "dispensada";
 }
 

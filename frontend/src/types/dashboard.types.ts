@@ -11,7 +11,6 @@ export interface DispensacaoDiaria {
 }
 
 export type AlertaEstoqueStatus =
-  | "ESTOQUE_BAIXO"
   | "SEM_ESTOQUE"
   | "VENCIDO";
 
@@ -26,7 +25,7 @@ export interface AlertaEstoque {
 
 export interface DispensacaoRecente {
   id: number;
-  paciente: string;
+  prescricaoId: number;
   leito: string;
   valorTotal: number;
   criadoEm: string;

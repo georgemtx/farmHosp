@@ -1,61 +1,38 @@
-const API_URL = "http://localhost:3000/api";
+import { medicamentoService } from "./services/medicamento.service";
+import { prescricaoService } from "./services/prescricao.service";
+import { historicoService } from "./services/historico.service";
+import type { CriarMedicamentoDTO, Medicamento } from "./types/medicamento.types";
+import type { PrescricaoMedica } from "./types/prescricao.types";
+import type { HistoricoDispensacao } from "./types/historico.types";
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
-    headers: {
-      "Content-Type": "application/json",
-      ...options?.headers,
-    },
-    ...options,
-  });
+export type { Medicamento };
+export type Prescricao = PrescricaoMedica;
+export type Dispensacao = HistoricoDispensacao;
 
-  const body = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    throw new Error(body?.erro || `Erro na requisicao: ${response.status}`);
-  }
-
-  return body as T;
-}
-
-export interface Medicamento {
-  id: number;
-  nome: string;
-  lote: string;
-  validade: string;
-  preco: number | string;
-  estoque: number;
-}
-
-export interface Prescricao {
-  id: number;
-  medico_responsavel: string;
-  status: string;
-  medicamentos: Array<{
-    nome: string;
-    quantidade_restante: number | string;
-  }>;
-}
-
-export interface Dispensacao {
-  id: number;
-  prescricao_id: number;
-  leito: string;
-  valor_total: number | string;
-  criado_em: string;
-  total_itens: number | string;
-}
+const limiteCompleto = Number.MAX_SAFE_INTEGER;
 
 export const api = {
-  listarMedicamentos: () =>
-    request<Medicamento[]>("/medicamentos"),
-  cadastrarMedicamento: (dados: Omit<Medicamento, "id">) =>
-    request<Medicamento>("/medicamentos", {
-      method: "POST",
-      body: JSON.stringify(dados),
-    }),
-  listarPrescricoes: () =>
-    request<Prescricao[]>("/prescricoes"),
-  listarDispensacoes: () =>
-    request<Dispensacao[]>("/dispensacoes"),
+  async listarMedicamentos(): Promise<Medicamento[]> {
+    const resultado = await medicamentoService.listar({
+      page: 1,
+      limit: limiteCompleto,
+    });
+    return resultado.data;
+  },
+
+  cadastrarMedicamento(dados: CriarMedicamentoDTO): Promise<Medicamento> {
+    return medicamentoService.cadastrar(dados);
+  },
+
+  listarPrescricoes(): Promise<PrescricaoMedica[]> {
+    return prescricaoService.listar();
+  },
+
+  async listarDispensacoes(): Promise<HistoricoDispensacao[]> {
+    const resultado = await historicoService.listar({
+      page: 1,
+      limit: limiteCompleto,
+    });
+    return resultado.data;
+  },
 };

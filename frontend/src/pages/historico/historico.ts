@@ -35,13 +35,10 @@ function formatarData(valor: string): string {
   });
 }
 
-function totalUnidades(
+function totalItens(
   registro: HistoricoDispensacao
 ): number {
-  return registro.itens.reduce(
-    (total, item) => total + item.quantidade,
-    0
-  );
+  return registro.totalItens;
 }
 
 export function renderHistorico(): string {
@@ -106,7 +103,7 @@ export function renderHistorico(): string {
 
             <div>
               <span class="historico-stat-label">
-                Unidades dispensadas
+                Itens registrados
               </span>
 
               <h2 id="historico-unidades">--</h2>
@@ -160,7 +157,7 @@ export function renderHistorico(): string {
                   id="historico-search"
                   type="search"
                   class="form-control"
-                  placeholder="Paciente, leito ou prescrição..."
+                  placeholder="Leito ou prescrição..."
                   autocomplete="off"
                 />
 
@@ -239,13 +236,11 @@ export function renderHistorico(): string {
             <thead>
               <tr>
                 <th>Registro</th>
-                <th>Paciente</th>
+                <th>Prescrição</th>
                 <th>Leito</th>
-                <th>Médico</th>
                 <th>Data e hora</th>
-                <th>Unidades</th>
+                <th>Itens</th>
                 <th>Valor total</th>
-                <th>Status</th>
                 <th>Ação</th>
               </tr>
             </thead>
@@ -253,7 +248,7 @@ export function renderHistorico(): string {
             <tbody id="historico-body">
 
               <tr>
-                <td colspan="9" class="text-center py-5">
+                <td colspan="7" class="text-center py-5">
 
                   <div
                     class="spinner-border"
@@ -563,7 +558,7 @@ export function initHistorico(): void {
 
     ui.unidades.textContent =
       resultado.resumo
-        ? String(resultado.resumo.totalUnidades)
+        ? String(resultado.resumo.totalItens)
         : "--";
 
     ui.valor.textContent =
@@ -576,7 +571,7 @@ export function initHistorico(): void {
     if (!registros.length) {
       ui.body.innerHTML = `
         <tr>
-          <td colspan="9">
+          <td colspan="7">
 
             <div class="historico-empty">
 
@@ -608,33 +603,14 @@ export function initHistorico(): void {
                 #${String(registro.id).padStart(3, "0")}
               </strong>
 
-              <small class="d-block fh-muted">
-                Prescrição #${escapeHtml(registro.prescricaoId)}
-              </small>
             </td>
 
             <td>
-              <strong>
-                ${escapeHtml(registro.paciente.nome)}
-              </strong>
-
-              <small class="d-block fh-muted">
-                ${escapeHtml(registro.paciente.setor)}
-              </small>
+              #${escapeHtml(registro.prescricaoId)}
             </td>
 
             <td>
-              <span class="historico-leito">
-                ${escapeHtml(registro.paciente.leito)}
-              </span>
-            </td>
-
-            <td>
-              ${escapeHtml(registro.medico.nome)}
-
-              <small class="d-block fh-muted">
-                ${escapeHtml(registro.medico.especialidade)}
-              </small>
+              <span class="historico-leito">${escapeHtml(registro.leito)}</span>
             </td>
 
             <td>
@@ -642,7 +618,7 @@ export function initHistorico(): void {
             </td>
 
             <td>
-              ${totalUnidades(registro)}
+              ${totalItens(registro)}
             </td>
 
             <td class="historico-money">
@@ -650,19 +626,12 @@ export function initHistorico(): void {
             </td>
 
             <td>
-              <span class="historico-status">
-                <i class="bi bi-check-circle"></i>
-                Concluída
-              </span>
-            </td>
-
-            <td>
               <button
                 type="button"
                 class="btn btn-outline-secondary btn-sm"
                 data-historico-id="${escapeHtml(registro.id)}"
-                title="Visualizar detalhes"
-                aria-label="Visualizar detalhes da dispensação"
+                title="Ver dados disponíveis"
+                aria-label="Ver dados disponíveis da dispensação"
               >
                 <i class="bi bi-eye"></i>
               </button>
@@ -679,100 +648,34 @@ export function initHistorico(): void {
   ): void {
     ui.modalTitulo.textContent =
       `Dispensação #${registro.id}`;
-
-    const itens = registro.itens
-      .map(
-        (item) => `
-          <tr>
-            <td>${escapeHtml(item.nome)}</td>
-            <td>${escapeHtml(item.lote)}</td>
-            <td>${item.quantidade}</td>
-            <td>${formatarMoeda(item.precoUnitario)}</td>
-            <td>${formatarMoeda(item.subtotal)}</td>
-          </tr>
-        `
-      )
-      .join("");
-
     ui.modalBody.innerHTML = `
       <div class="row g-3 mb-4">
-
         <div class="col-md-6">
           <div class="historico-detail-card">
-
             <h6>
-              <i class="bi bi-person me-2"></i>
-              Paciente
+              <i class="bi bi-clipboard2-pulse me-2"></i>
+              Prescrição
             </h6>
-
-            <strong>
-              ${escapeHtml(registro.paciente.nome)}
-            </strong>
-
-            <p class="mb-1">
-              Leito:
-              ${escapeHtml(registro.paciente.leito)}
-            </p>
-
-            <p class="mb-0">
-              Setor:
-              ${escapeHtml(registro.paciente.setor)}
-            </p>
-
+            <strong>#${escapeHtml(registro.prescricaoId)}</strong>
+            <p class="mb-0">Leito: ${escapeHtml(registro.leito)}</p>
           </div>
         </div>
-
         <div class="col-md-6">
           <div class="historico-detail-card">
-
             <h6>
-              <i class="bi bi-person-badge me-2"></i>
-              Médico responsável
+              <i class="bi bi-box-seam me-2"></i>
+              Itens registrados
             </h6>
-
-            <strong>
-              ${escapeHtml(registro.medico.nome)}
-            </strong>
-
-            <p class="mb-1">
-              ${escapeHtml(registro.medico.especialidade)}
-            </p>
-
-            <p class="mb-0">
-              Prescrição #${escapeHtml(registro.prescricaoId)}
-            </p>
-
+            <strong>${registro.totalItens}</strong>
           </div>
         </div>
-
       </div>
-
-      <h6 class="mb-3">Medicamentos dispensados</h6>
-
-      <div class="table-responsive">
-
-        <table class="table align-middle">
-
-          <thead>
-            <tr>
-              <th>Medicamento</th>
-              <th>Lote</th>
-              <th>Quantidade</th>
-              <th>Preço unitário</th>
-              <th>Subtotal</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            ${itens}
-          </tbody>
-
-        </table>
-
-      </div>
-
       <div class="historico-detail-total">
 
+        <div>
+          <small class="fh-muted">Itens registrados</small>
+          <p class="mb-0">${registro.totalItens}</p>
+        </div>
         <div>
           <small class="fh-muted">
             Data da dispensação
@@ -833,7 +736,7 @@ export function initHistorico(): void {
 
     ui.body.innerHTML = `
       <tr>
-        <td colspan="9" class="text-center py-5">
+        <td colspan="7" class="text-center py-5">
 
           <div
             class="spinner-border"
@@ -937,7 +840,7 @@ export function initHistorico(): void {
 
       ui.body.innerHTML = `
         <tr>
-          <td colspan="9" class="text-center py-5">
+          <td colspan="7" class="text-center py-5">
             Não foi possível carregar os registros.
           </td>
         </tr>

@@ -41,15 +41,15 @@ export function renderLogin(): string {
             <div class="auth-field">
 
               <label for="login-usuario">
-                E-mail
+                E-mail ou matrícula
               </label>
 
               <input
-                type="email"
+                type="text"
                 class="form-control"
                 id="login-usuario"
                 name="usuario"
-                placeholder="Informe seu usuário"
+                placeholder="Informe seu e-mail ou matrícula"
                 autocomplete="username"
                 required
               />

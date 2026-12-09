@@ -39,10 +39,6 @@ export class Medicamento {
       return "SEM_ESTOQUE";
     }
 
-    if (this.estoque <= 10) {
-      return "ESTOQUE_BAIXO";
-    }
-
     return "DISPONIVEL";
   }
 

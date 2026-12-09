@@ -16,7 +16,6 @@ import type {
 
 const statusLabels: Record<MedicamentoStatus, string> = {
   DISPONIVEL: "Disponível",
-  ESTOQUE_BAIXO: "Estoque baixo",
   SEM_ESTOQUE: "Sem estoque",
   VENCIDO: "Vencido"
 };
@@ -332,15 +331,15 @@ export function renderMedicamentos(): string {
 
         </div>
 
-        <!-- Estoque baixo -->
+        <!-- Sem estoque -->
         <div class="col-12 col-sm-4">
 
           <article class="indicador-card">
 
-            <span>Estoque baixo</span>
+            <span>Sem estoque</span>
 
             <strong
-              id="total-baixo"
+              id="total-sem-estoque"
               class="metric-warning">
 
               00
@@ -805,9 +804,9 @@ export function initMedicamentos(): void {
       "#total-disponiveis"
     );
 
-  const totalBaixo =
+  const totalSemEstoque =
     document.querySelector<HTMLElement>(
-      "#total-baixo"
+      "#total-sem-estoque"
     );
 
   const totalVencidos =
@@ -833,7 +832,7 @@ export function initMedicamentos(): void {
     !tableInfo ||
     !modalElement ||
     !totalDisponiveis ||
-    !totalBaixo ||
+    !totalSemEstoque ||
     !totalVencidos ||
     !contadorCarrinho
   ) {
@@ -861,7 +860,7 @@ export function initMedicamentos(): void {
     tableInfo,
     modalElement,
     totalDisponiveis,
-    totalBaixo,
+    totalSemEstoque,
     totalVencidos,
     contadorCarrinho
   };
@@ -954,7 +953,7 @@ export function initMedicamentos(): void {
 
   async function carregarIndicadores(): Promise<void> {
 
-    const [disponiveis, baixo, vencidos] =
+    const [disponiveis, semEstoque, vencidos] =
       await Promise.all([
 
         medicamentoService.listar({
@@ -964,7 +963,7 @@ export function initMedicamentos(): void {
         }),
 
         medicamentoService.listar({
-          status: "ESTOQUE_BAIXO",
+          status: "SEM_ESTOQUE",
           page: 1,
           limit: 1
         }),
@@ -983,8 +982,8 @@ export function initMedicamentos(): void {
       disponiveis.pagination.total
     ).padStart(2, "0");
 
-    elementos.totalBaixo.textContent = String(
-      baixo.pagination.total
+    elementos.totalSemEstoque.textContent = String(
+      semEstoque.pagination.total
     ).padStart(2, "0");
 
     elementos.totalVencidos.textContent = String(

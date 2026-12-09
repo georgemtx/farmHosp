@@ -13,11 +13,9 @@ function data(v: unknown, campo: string): string {
     throw new Error(`Data incompatível: ${campo}.`);
   return s;
 }
-function opcional(v: unknown): string {
-  return typeof v === "string" ? v : "";
-}
 export function medicamento(raw: unknown): DadosMedicamento {
   const m = objeto(raw);
+  const criadoEm = m.criado_em ?? m.criadoEm;
   return new Medicamento({
     id: inteiro(m.id, "medicamento.id", 1),
     nome: texto(m.nome, "nome"),
@@ -26,109 +24,73 @@ export function medicamento(raw: unknown): DadosMedicamento {
     preco: numero(m.preco ?? m.preco_unitario, "preco"),
     estoque: inteiro(m.estoque, "estoque"),
     status: "DISPONIVEL",
-    criadoEm: opcional(m.criadoEm ?? m.criado_em),
+    ...(criadoEm !== undefined
+      ? { criadoEm: data(criadoEm, "criado_em") }
+      : {}),
   }).toJSON();
 }
 export function prescricao(raw: unknown): PrescricaoMedica {
-  const p = objeto(raw),
-    m = objeto(p.medico),
-    a = objeto(p.paciente);
-  const status = texto(p.status, "prescricao.status").toUpperCase();
-  if (
-    ![
-      "PENDENTE",
-      "PARCIALMENTE_DISPENSADA",
-      "DISPENSADA",
-      "CANCELADA",
-    ].includes(status)
-  )
+  const p = objeto(raw);
+  const status = texto(p.status, "prescricao.status").toLowerCase();
+  if (!["pendente", "parcial", "dispensada"].includes(status))
     throw new Error("Status de prescrição desconhecido.");
   const resultado: PrescricaoMedica = {
     id: inteiro(p.id, "prescricao.id", 1),
-    medico: {
-      id: inteiro(m.id, "medico.id", 1),
-      nome: texto(m.nome, "medico.nome"),
-      especialidade: opcional(m.especialidade),
-    },
-    paciente: {
-      id: inteiro(a.id, "paciente.id", 1),
-      nome: texto(a.nome, "paciente.nome"),
-      leito: texto(a.leito ?? p.leito, "leito"),
-      setor: opcional(a.setor),
-    },
+    ...(typeof p.leito === "string" ? { leito: p.leito } : {}),
+    ...(p.leito_id !== undefined
+      ? { leitoId: inteiro(p.leito_id, "prescricao.leito_id", 1) }
+      : {}),
     status: status as PrescricaoMedica["status"],
-    criadoEm: data(p.criadoEm ?? p.criado_em, "prescricao.criadoEm"),
-    medicamentos: array(p.medicamentos ?? p.itens, "medicamentos").map((v) => {
+    ...(p.criado_em !== undefined
+      ? { criadoEm: data(p.criado_em, "prescricao.criado_em") }
+      : {}),
+    medicamentos: array(p.medicamentos, "medicamentos").map((v) => {
       const i = objeto(v);
-      const quantidade = inteiro(i.quantidade, "quantidade", 1),
+      const quantidadePrescrita = inteiro(
+          i.quantidade_prescrita,
+          "quantidade_prescrita",
+          1,
+        ),
         quantidadeDispensada = inteiro(
-          i.quantidadeDispensada ?? i.quantidade_dispensada,
-          "quantidadeDispensada",
+          i.quantidade_dispensada,
+          "quantidade_dispensada",
+        ),
+        quantidadeRestante = inteiro(
+          i.quantidade_restante,
+          "quantidade_restante",
         );
-      if (quantidadeDispensada > quantidade)
+      if (
+        quantidadeDispensada > quantidadePrescrita ||
+        quantidadeRestante !== quantidadePrescrita - quantidadeDispensada
+      )
         throw new Error("Saldo de prescrição inválido.");
       return {
-        id: inteiro(i.id, "itemPrescricao.id", 1),
-        nomeMedicamento: texto(
-          i.nomeMedicamento ?? i.nome_medicamento,
-          "nomeMedicamento",
-        ),
-        dosagem: opcional(i.dosagem),
-        quantidade,
+        itemPrescricaoId:
+          i.item_prescricao_id === undefined
+            ? null
+            : inteiro(i.item_prescricao_id, "item_prescricao_id", 1),
+        medicamentoId: inteiro(i.medicamento_id, "medicamento_id", 1),
+        nome: texto(i.nome, "nome"),
+        lote: texto(i.lote, "lote"),
+        validade: data(i.validade, "validade"),
+        preco: numero(i.preco, "preco"),
+        estoque: inteiro(i.estoque, "estoque"),
+        quantidadePrescrita,
         quantidadeDispensada,
-        lotes: array(i.lotes, "lotes").map(medicamento),
+        quantidadeRestante,
       };
     }),
   };
-  const lotes = resultado.medicamentos.flatMap((i) => i.lotes.map((l) => l.id));
-  if (new Set(lotes).size !== lotes.length)
-    throw new Error(
-      "Prescrição contém lote ambíguo; confirme a associação com o backend.",
-    );
   return resultado;
 }
 export function historico(raw: unknown): HistoricoDispensacao {
-  const h = objeto(raw),
-    p = objeto(h.paciente),
-    m = objeto(h.medico);
+  const h = objeto(raw);
   return {
     id: inteiro(h.id, "dispensacao.id", 1),
     prescricaoId: inteiro(h.prescricaoId ?? h.prescricao_id, "prescricaoId", 1),
-    paciente: {
-      id: inteiro(p.id, "paciente.id", 1),
-      nome: texto(p.nome, "paciente.nome"),
-      leito: texto(p.leito ?? h.leito, "leito"),
-      setor: opcional(p.setor),
-    },
-    medico: {
-      id: inteiro(m.id, "medico.id", 1),
-      nome: texto(m.nome, "medico.nome"),
-      especialidade: opcional(m.especialidade),
-    },
+    leito: texto(h.leito, "leito"),
+    totalItens: inteiro(h.total_itens, "total_itens"),
     valorTotal: numero(h.valorTotal ?? h.valor_total, "valorTotal"),
     criadoEm: data(h.criadoEm ?? h.criado_em, "dispensacao.criadoEm"),
-    itens: array(h.itens, "itens").map((v) => {
-      const i = objeto(v);
-      return {
-        medicamentoId: inteiro(
-          i.medicamentoId ?? i.medicamento_id,
-          "medicamentoId",
-          1,
-        ),
-        itemPrescricaoId: inteiro(
-          i.itemPrescricaoId ?? i.item_prescricao_id,
-          "itemPrescricaoId",
-          1,
-        ),
-        nome: texto(i.nome, "nome"),
-        lote: texto(i.lote, "lote"),
-        quantidade: inteiro(i.quantidade, "quantidade", 1),
-        precoUnitario: numero(
-          i.precoUnitario ?? i.preco_unitario,
-          "precoUnitario",
-        ),
-        subtotal: numero(i.subtotal, "subtotal"),
-      };
-    }),
   };
 }

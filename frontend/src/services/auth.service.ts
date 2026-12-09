@@ -16,18 +16,30 @@ import type {
 import { authStore } from "../store/auth.store";
 function usuarioNormalizado(raw: unknown): Usuario {
   const u = objeto(raw);
+  const perfil = texto(u.perfil, "usuario.perfil");
+  if (
+    ![
+      "FARMACEUTICO",
+      "ENFERMEIRO",
+      "TECNICO_ENFERMAGEM",
+      "MEDICO",
+      "ADMIN",
+      "ADMINISTRADOR",
+    ].includes(perfil)
+  )
+    throw new Error("Perfil de usuário incompatível com a API.");
+  const unidade = texto(u.unidade, "usuario.unidade");
+  if (
+    !["CENTRAL", "UTI", "CENTRO_CIRURGICO", "ONCOLOGIA"].includes(unidade)
+  )
+    throw new Error("Unidade de usuário incompatível com a API.");
   return {
     id: inteiro(u.id, "usuario.id", 1),
     nome: texto(u.nome, "usuario.nome"),
-    email: typeof u.email === "string" ? u.email : "",
-    matricula: typeof u.matricula === "string" ? u.matricula : "",
-    perfil: texto(
-      u.perfil ?? u.role,
-      "usuario.perfil",
-    ).toUpperCase() as Usuario["perfil"],
-    unidade: (typeof u.unidade === "string"
-      ? u.unidade
-      : "Não informada") as Usuario["unidade"],
+    email: texto(u.email, "usuario.email"),
+    matricula: texto(u.matricula, "usuario.matricula"),
+    perfil: perfil as Usuario["perfil"],
+    unidade: unidade as Usuario["unidade"],
   };
 }
 export const authService = {
@@ -42,13 +54,14 @@ export const authService = {
       method: "POST",
       body: JSON.stringify(dados),
     });
-    const d = desembrulhar(raw);
-    const r = d && typeof d === "object" && !Array.isArray(d) ? objeto(d) : {};
+    const r = objeto(desembrulhar(raw));
+    const status = texto(r.status, "cadastro.status");
+    if (status !== "ATIVO" && status !== "PENDENTE")
+      throw new Error("Status de cadastro incompatível com a API.");
     return {
-      message:
-        typeof r.message === "string"
-          ? r.message
-          : "Cadastro recebido pelo servidor. Confirme seu acesso com a administração.",
+      id: inteiro(r.id, "cadastro.id", 1),
+      status,
+      message: texto(r.message, "cadastro.message"),
     };
   },
   async login(dados: LoginDTO): Promise<LoginResponse> {
@@ -64,21 +77,8 @@ export const authService = {
       }),
     });
 
-    const envelope = objeto(raw);
     const r = objeto(desembrulhar(raw));
-
-    if (
-      envelope.success === false ||
-      envelope.sucesso === false ||
-      envelope.ok === false ||
-      r.success === false ||
-      r.sucesso === false ||
-      r.ok === false
-    ) {
-      throw new Error("Login não confirmado pelo servidor.");
-    }
-
-    const usuario = usuarioNormalizado(r.usuario ?? r.user ?? r);
+    const usuario = usuarioNormalizado(r.usuario);
 
     return { usuario };
   },
