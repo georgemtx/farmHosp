@@ -1,5 +1,3 @@
-import bcrypt from "bcryptjs";
-
 import * as usuarioRepository from "../repositories/usuarioRepository.js";
 
 import * as logsService from "./logsService.js";
@@ -76,12 +74,10 @@ export async function cadastrarUsuario(
     throw criarErro("Este e-mail já está cadastrado.", 409);
   }
 
-  const senhaHash = await bcrypt.hash(senha, 10);
-
   const novoUsuario = await usuarioRepository.cadastrarUsuario({
     nome: nome.trim(),
     email: emailNormalizado,
-    senha_hash: senhaHash,
+    senha_hash: senha,
     perfil,
   });
 
@@ -226,9 +222,8 @@ export async function login(dados: { email: string; senha: string }) {
     throw criarErro("E-mail ou senha incorretos.", 401);
   }
 
-  const senhaValida = await bcrypt.compare(senha, usuario.senha_hash);
-
-  if (!senhaValida) {
+  // Comparar senha diretamente
+  if (senha !== usuario.senha_hash) {
     throw criarErro("E-mail ou senha incorretos.", 401);
   }
 
