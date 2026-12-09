@@ -1,10 +1,57 @@
-import * as usuarioRepository from "../repositories/usuarioRepository.js";
+import bcrypt from "bcryptjs";
 
+import * as usuarioRepository from "../repositories/usuarioRepository.js";
 import * as logsService from "./logsService.js";
+
+// Tipos aceitos pelo sistema
+type UnidadeFarmaceutica = "CENTRAL" | "UTI" | "CENTRO_CIRURGICO" | "ONCOLOGIA";
+
+type PerfilProfissional =
+  | "FARMACEUTICO"
+  | "ENFERMEIRO"
+  | "TECNICO_ENFERMAGEM"
+  | "MEDICO"
+  | "ADMIN"
+  | "ADMINISTRADOR";
 
 // Criar erros da aplicação
 function criarErro(mensagem: string, statusCode: number) {
   return Object.assign(new Error(mensagem), { statusCode });
+}
+
+// Validar unidade
+function validarUnidade(valor: unknown): valor is UnidadeFarmaceutica {
+  return (
+    typeof valor === "string" &&
+    ["CENTRAL", "UTI", "CENTRO_CIRURGICO", "ONCOLOGIA"].includes(valor)
+  );
+}
+
+// Validar perfil
+function validarPerfil(valor: unknown): valor is PerfilProfissional {
+  return (
+    typeof valor === "string" &&
+    [
+      "FARMACEUTICO",
+      "ENFERMEIRO",
+      "TECNICO_ENFERMAGEM",
+      "MEDICO",
+      "ADMIN",
+      "ADMINISTRADOR",
+    ].includes(valor)
+  );
+}
+
+// Remover informações sensíveis
+function dadosPublicos(usuario: any) {
+  return {
+    id: usuario.id,
+    nome: usuario.nome,
+    email: usuario.email,
+    matricula: usuario.matricula,
+    unidade: usuario.unidade,
+    perfil: usuario.perfil,
+  };
 }
 
 // Listar usuários
@@ -24,9 +71,7 @@ export async function buscarUsuario(id: number) {
     throw criarErro("Usuário não encontrado.", 404);
   }
 
-  const { senha_hash, ...dadosUsuario } = usuario;
-
-  return dadosUsuario;
+  return dadosPublicos(usuario);
 }
 
 // Cadastrar usuário
@@ -34,26 +79,38 @@ export async function cadastrarUsuario(
   dados: {
     nome: string;
     email: string;
+    matricula: string;
+    unidade: UnidadeFarmaceutica;
+    perfil: PerfilProfissional;
     senha: string;
-    perfil: string;
   },
   usuarioId: number | null,
 ) {
-  const { nome, email, senha, perfil } = dados;
+  const { nome, email, matricula, unidade, perfil, senha } = dados;
 
   if (
     typeof nome !== "string" ||
     typeof email !== "string" ||
+    typeof matricula !== "string" ||
     typeof senha !== "string" ||
-    typeof perfil !== "string" ||
     !nome.trim() ||
     !email.trim() ||
+    !matricula.trim() ||
     !senha
   ) {
     throw criarErro("Preencha todos os campos obrigatórios.", 400);
   }
 
+  if (!validarUnidade(unidade)) {
+    throw criarErro("Unidade farmacêutica inválida.", 400);
+  }
+
+  if (!validarPerfil(perfil)) {
+    throw criarErro("Perfil profissional inválido.", 400);
+  }
+
   const emailNormalizado = email.trim().toLowerCase();
+  const matriculaNormalizada = matricula.trim();
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado)) {
     throw criarErro("Informe um e-mail válido.", 400);
@@ -63,22 +120,30 @@ export async function cadastrarUsuario(
     throw criarErro("A senha deve possuir pelo menos 8 caracteres.", 400);
   }
 
-  if (!["farmaceutico", "administrador"].includes(perfil)) {
-    throw criarErro("Perfil de usuário inválido.", 400);
-  }
-
-  const usuarioExistente =
+  const usuarioPorEmail =
     await usuarioRepository.buscarUsuarioPorEmail(emailNormalizado);
 
-  if (usuarioExistente) {
+  if (usuarioPorEmail) {
     throw criarErro("Este e-mail já está cadastrado.", 409);
   }
+
+  const usuarioPorMatricula =
+    await usuarioRepository.buscarUsuarioPorMatricula(matriculaNormalizada);
+
+  if (usuarioPorMatricula) {
+    throw criarErro("Esta matrícula já está cadastrada.", 409);
+  }
+
+  // Criptografar senha
+  const senhaHash = await bcrypt.hash(senha, 10);
 
   const novoUsuario = await usuarioRepository.cadastrarUsuario({
     nome: nome.trim(),
     email: emailNormalizado,
-    senha_hash: senha,
+    matricula: matriculaNormalizada,
+    unidade,
     perfil,
+    senha_hash: senhaHash,
   });
 
   // Registrar auditoria
@@ -90,11 +155,17 @@ export async function cadastrarUsuario(
     detalhes: {
       nome: novoUsuario.nome,
       email: novoUsuario.email,
+      matricula: novoUsuario.matricula,
+      unidade: novoUsuario.unidade,
       perfil: novoUsuario.perfil,
     },
   });
 
-  return novoUsuario;
+  return {
+    id: novoUsuario.id,
+    status: novoUsuario.ativo ? "ATIVO" : "PENDENTE",
+    message: "Usuário cadastrado com sucesso.",
+  };
 }
 
 // Atualizar usuário
@@ -103,7 +174,9 @@ export async function atualizarUsuario(
   dados: {
     nome: string;
     email: string;
-    perfil: string;
+    matricula: string;
+    unidade: UnidadeFarmaceutica;
+    perfil: PerfilProfissional;
   },
   usuarioId: number | null,
 ) {
@@ -111,20 +184,25 @@ export async function atualizarUsuario(
     throw criarErro("ID de usuário inválido.", 400);
   }
 
-  const { nome, email, perfil } = dados;
+  const { nome, email, matricula, unidade, perfil } = dados;
 
   if (
     typeof nome !== "string" ||
     typeof email !== "string" ||
-    typeof perfil !== "string" ||
+    typeof matricula !== "string" ||
     !nome.trim() ||
-    !email.trim()
+    !email.trim() ||
+    !matricula.trim()
   ) {
-    throw criarErro("Nome e e-mail são obrigatórios.", 400);
+    throw criarErro("Preencha todos os campos obrigatórios.", 400);
   }
 
-  if (!["farmaceutico", "administrador"].includes(perfil)) {
-    throw criarErro("Perfil de usuário inválido.", 400);
+  if (!validarUnidade(unidade)) {
+    throw criarErro("Unidade farmacêutica inválida.", 400);
+  }
+
+  if (!validarPerfil(perfil)) {
+    throw criarErro("Perfil profissional inválido.", 400);
   }
 
   const usuario = await usuarioRepository.buscarUsuarioPorId(id);
@@ -138,6 +216,7 @@ export async function atualizarUsuario(
   }
 
   const emailNormalizado = email.trim().toLowerCase();
+  const matriculaNormalizada = matricula.trim();
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado)) {
     throw criarErro("Informe um e-mail válido.", 400);
@@ -150,9 +229,18 @@ export async function atualizarUsuario(
     throw criarErro("Este e-mail já está sendo utilizado.", 409);
   }
 
+  const matriculaExistente =
+    await usuarioRepository.buscarUsuarioPorMatricula(matriculaNormalizada);
+
+  if (matriculaExistente && matriculaExistente.id !== id) {
+    throw criarErro("Esta matrícula já está sendo utilizada.", 409);
+  }
+
   const usuarioAtualizado = await usuarioRepository.atualizarUsuario(id, {
     nome: nome.trim(),
     email: emailNormalizado,
+    matricula: matriculaNormalizada,
+    unidade,
     perfil,
   });
 
@@ -165,11 +253,13 @@ export async function atualizarUsuario(
     detalhes: {
       nome: usuarioAtualizado.nome,
       email: usuarioAtualizado.email,
+      matricula: usuarioAtualizado.matricula,
+      unidade: usuarioAtualizado.unidade,
       perfil: usuarioAtualizado.perfil,
     },
   });
 
-  return usuarioAtualizado;
+  return dadosPublicos(usuarioAtualizado);
 }
 
 // Desativar usuário
@@ -206,25 +296,48 @@ export async function desativarUsuario(id: number, usuarioId: number | null) {
 }
 
 // Realizar login
-export async function login(dados: { email: string; senha: string }) {
-  const email =
-    typeof dados.email === "string" ? dados.email.trim().toLowerCase() : "";
+export async function login(dados: { usuario: string; senha: string }) {
+  const identificador =
+    typeof dados.usuario === "string" ? dados.usuario.trim() : "";
 
   const senha = typeof dados.senha === "string" ? dados.senha : "";
 
-  if (!email || !senha) {
-    throw criarErro("Informe e-mail e senha.", 400);
+  if (!identificador || !senha) {
+    throw criarErro("Informe usuário e senha.", 400);
   }
 
-  const usuario = await usuarioRepository.buscarUsuarioPorEmail(email);
+  const identificadorNormalizado = identificador.includes("@")
+    ? identificador.toLowerCase()
+    : identificador;
+
+  const usuario = await usuarioRepository.buscarUsuarioPorIdentificador(
+    identificadorNormalizado,
+  );
 
   if (!usuario || !usuario.ativo) {
-    throw criarErro("E-mail ou senha incorretos.", 401);
+    throw criarErro("Usuário ou senha incorretos.", 401);
   }
 
-  // Comparar senha diretamente
-  if (senha !== usuario.senha_hash) {
-    throw criarErro("E-mail ou senha incorretos.", 401);
+  // Verificar se a senha já está criptografada
+  const senhaCriptografada = /^\$2[aby]\$/.test(usuario.senha_hash);
+
+  let senhaValida = false;
+
+  if (senhaCriptografada) {
+    senhaValida = await bcrypt.compare(senha, usuario.senha_hash);
+  } else {
+    // Compatibilidade temporária com senhas antigas em texto puro
+    senhaValida = senha === usuario.senha_hash;
+
+    if (senhaValida) {
+      const novoHash = await bcrypt.hash(senha, 10);
+
+      await usuarioRepository.atualizarSenhaHash(usuario.id, novoHash);
+    }
+  }
+
+  if (!senhaValida) {
+    throw criarErro("Usuário ou senha incorretos.", 401);
   }
 
   // Registrar auditoria
@@ -235,16 +348,11 @@ export async function login(dados: { email: string; senha: string }) {
     entidade_id: usuario.id,
     detalhes: {
       email: usuario.email,
+      matricula: usuario.matricula,
     },
   });
 
   return {
-    mensagem: "Login realizado com sucesso.",
-    usuario: {
-      id: usuario.id,
-      nome: usuario.nome,
-      email: usuario.email,
-      perfil: usuario.perfil,
-    },
+    usuario: dadosPublicos(usuario),
   };
 }

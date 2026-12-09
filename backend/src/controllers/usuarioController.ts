@@ -45,7 +45,9 @@ export async function cadastrar(req: Request, res: Response) {
 
     res.status(201).json(resultado);
   } catch (erro) {
-    const erroApp = erro as Error & { statusCode?: number };
+    const erroApp = erro as Error & {
+      statusCode?: number;
+    };
 
     res.status(erroApp.statusCode || 500).json({
       erro: erroApp.message || "Erro ao cadastrar usuário.",
@@ -63,7 +65,9 @@ export async function atualizar(req: Request, res: Response) {
 
     res.json(resultado);
   } catch (erro) {
-    const erroApp = erro as Error & { statusCode?: number };
+    const erroApp = erro as Error & {
+      statusCode?: number;
+    };
 
     res.status(erroApp.statusCode || 500).json({
       erro: erroApp.message || "Erro ao atualizar usuário.",
@@ -84,7 +88,9 @@ export async function desativar(req: Request, res: Response) {
       usuario: resultado,
     });
   } catch (erro) {
-    const erroApp = erro as Error & { statusCode?: number };
+    const erroApp = erro as Error & {
+      statusCode?: number;
+    };
 
     res.status(erroApp.statusCode || 500).json({
       erro: erroApp.message || "Erro ao desativar usuário.",

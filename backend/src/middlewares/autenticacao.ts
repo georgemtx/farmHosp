@@ -1,10 +1,19 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
+// Perfis profissionais
+export type PerfilProfissional =
+  | "FARMACEUTICO"
+  | "ENFERMEIRO"
+  | "TECNICO_ENFERMAGEM"
+  | "MEDICO"
+  | "ADMIN"
+  | "ADMINISTRADOR";
+
 // Dados do usuário autenticado
 export interface UsuarioAutenticado {
   id: number;
-  perfil: "farmaceutico" | "administrador";
+  perfil: PerfilProfissional;
 }
 
 // Extensão dos dados da requisição
@@ -44,11 +53,20 @@ export function autenticar(req: Request, res: Response, next: NextFunction) {
   try {
     const payload = jwt.verify(token, obterJwtSecret());
 
+    const perfisValidos: PerfilProfissional[] = [
+      "FARMACEUTICO",
+      "ENFERMEIRO",
+      "TECNICO_ENFERMAGEM",
+      "MEDICO",
+      "ADMIN",
+      "ADMINISTRADOR",
+    ];
+
     if (
       typeof payload === "string" ||
       !Number.isInteger(payload.id) ||
       (payload.id as number) <= 0 ||
-      !["farmaceutico", "administrador"].includes(payload.perfil as string)
+      !perfisValidos.includes(payload.perfil as PerfilProfissional)
     ) {
       return res.status(401).json({
         erro: "Token de autenticação inválido.",
@@ -57,7 +75,7 @@ export function autenticar(req: Request, res: Response, next: NextFunction) {
 
     (req as RequestAutenticado).usuario = {
       id: payload.id as number,
-      perfil: payload.perfil as "farmaceutico" | "administrador",
+      perfil: payload.perfil as PerfilProfissional,
     };
 
     next();
@@ -76,7 +94,7 @@ export function somenteAdministrador(
 ) {
   const usuario = (req as RequestAutenticado).usuario;
 
-  if (!usuario || usuario.perfil !== "administrador") {
+  if (!usuario || !["ADMIN", "ADMINISTRADOR"].includes(usuario.perfil)) {
     return res.status(403).json({
       erro: "Acesso permitido somente para administradores.",
     });
