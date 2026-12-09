@@ -3,12 +3,10 @@ import { authService } from "../../services/auth.service";
 
 import type {
   LoginDTO,
-  UnidadeFarmaceutica,
 } from "../../types/auth.types";
 
 import {
   renderAuthVisual,
-  renderUnidades,
   renderPassword,
   initPasswordToggle,
   exibirAuthFeedback,
@@ -21,7 +19,7 @@ export function renderLogin(): string {
       ${renderAuthVisual()}
 
       <section class="auth-form-side">
-        <div class="auth-topbar"><a href="#/medicamentos" class="auth-back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar ao início</a><button type="button" id="auth-theme-toggle" class="auth-theme-button" aria-label="Alternar tema"><i class="bi bi-circle-half" aria-hidden="true"></i></button></div>
+        <div class="auth-topbar"><a href="#/dashboard" class="auth-back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar ao início</a><button type="button" id="auth-theme-toggle" class="auth-theme-button" aria-label="Alternar tema"><i class="bi bi-circle-half" aria-hidden="true"></i></button></div>
 
         <div class="auth-form-container">
 
@@ -42,29 +40,12 @@ export function renderLogin(): string {
 
             <div class="auth-field">
 
-              <label for="login-unidade">
-                Unidade / Farmácia
-              </label>
-
-              <select
-                class="form-select"
-                id="login-unidade"
-                name="unidade"
-                required
-              >
-                ${renderUnidades()}
-              </select>
-
-            </div>
-
-            <div class="auth-field">
-
               <label for="login-usuario">
-                Matrícula ou e-mail
+                E-mail
               </label>
 
               <input
-                type="text"
+                type="email"
                 class="form-control"
                 id="login-usuario"
                 name="usuario"
@@ -165,12 +146,9 @@ export function initLogin(): void {
 
       senha: String(formData.get("senha") ?? ""),
 
-      unidade: String(
-        formData.get("unidade") ?? ""
-      ) as UnidadeFarmaceutica,
     };
 
-    if (!dados.usuario || !dados.senha || !dados.unidade) {
+    if (!dados.usuario || !dados.senha) {
       exibirAuthFeedback(
         feedback,
         "Preencha todos os campos.",
@@ -203,7 +181,7 @@ export function initLogin(): void {
       authStore.definirUsuario(resultado.usuario);
       form.reset();
 
-      window.location.hash = "#/medicamentos";
+      window.location.hash = "#/dashboard";
 
     } catch (error) {
       if (!form.isConnected) return;

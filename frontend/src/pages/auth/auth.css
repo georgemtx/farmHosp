@@ -64,15 +64,7 @@
   );
 }
 
-@keyframes auth-image-zoom {
-  from {
-    transform: scale(1.06);
-  }
 
-  to {
-    transform: scale(1);
-  }
-}
 
 /* ==============================
    CONTEÚDO DA IMAGEM

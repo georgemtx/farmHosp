@@ -60,7 +60,7 @@ export class PrescricaoDispensacao {
       medicamento.status === "VENCIDO" || medicamento.status === "SEM_ESTOQUE"
     ) {
       throw new Error(
-        "Não é permitido dispensar medicamentos vencidos."
+        "Medicamento vencido ou sem estoque."
       );
     }
 
@@ -70,7 +70,7 @@ export class PrescricaoDispensacao {
 
     if (quantidade > this.limite(medicamento)) {
       throw new Error(
-        `Estoque insuficiente para ${medicamento.nome}.`
+        `Quantidade acima do estoque ou saldo prescrito para ${medicamento.nome}.`
       );
     }
   }

@@ -1,8 +1,9 @@
+import { authStore } from "../../store/auth.store";
 import { carrinho } from "../../store/carrinho.store";
 
 import { prescricaoService, MOCK } from "../../services/prescricao.service";
 
-import { dispensacaoService } from "../../services/dispensacao.service";
+import { DispensacaoError, dispensacaoService } from "../../services/dispensacao.service";
 
 import { aberta, type PrescricaoMedica } from "../../types/prescricao.types";
 
@@ -21,6 +22,13 @@ const vencido = (m: Medicamento) => {
 };
 let chaveEnvio = "";
 let payloadAnterior = "";
+const MARCADOR_INCERTO = 'farmahosp:dispensacao-pendente';
+let resultadoIncerto = false;
+try { resultadoIncerto = sessionStorage.getItem(MARCADOR_INCERTO) === '1'; } catch { /* storage unavailable */ }
+function marcarResultadoIncerto(valor: boolean): void {
+  resultadoIncerto = valor;
+  try { if (valor) sessionStorage.setItem(MARCADOR_INCERTO, '1'); else sessionStorage.removeItem(MARCADOR_INCERTO); } catch { /* memory guard remains */ }
+}
 export async function initDispensacao(): Promise<void> {
   const select =
       document.querySelector<HTMLSelectElement>("#prescricao-filter")!,
@@ -84,8 +92,8 @@ export async function initDispensacao(): Promise<void> {
         .join("") || "Carrinho vazio.";
     total.textContent = moeda(carrinho.calcularTotal());
     unidades.textContent = `${carrinho.totalUnidades()} unidades`;
-    finalizar.disabled = bloqueado || MOCK || !p || !itens.length;
-    finalizar.textContent = carrinho.emEnvio() ? "Processando dispensação..." : "Finalizar dispensação";
+    finalizar.disabled = bloqueado || MOCK || resultadoIncerto || !p || !itens.length;
+    finalizar.textContent = carrinho.emEnvio() ? "Processando dispensação..." : resultadoIncerto ? "Confirme operação anterior com a equipe" : "Finalizar dispensação";
     limpar.disabled = bloqueado || !itens.length;
   };
   async function escolher(id: number) {
@@ -113,7 +121,8 @@ export async function initDispensacao(): Promise<void> {
     } catch (e) {
       if (lista.isConnected && seq === sequencia) {
         select.value = String(anterior?.id ?? "");
-        msg(erro(e));
+        falhaCarga = true;
+        msg(erro(e) + " Atualize a página para consultar a prescrição novamente.");
       }
     } finally {
       if (seq === sequencia) {
@@ -169,13 +178,16 @@ export async function initDispensacao(): Promise<void> {
       const payload = carrinho.gerarPayload();
       if (!window.confirm("Confirmar dispensação?")) return;
       const json = JSON.stringify(payload);
+      if (resultadoIncerto && json !== payloadAnterior) throw new Error("Resultado anterior incerto. Consulte o histórico antes de alterar a operação.");
       if (json !== payloadAnterior) {
         chaveEnvio = crypto.randomUUID();
         payloadAnterior = json;
       }
       carrinho.definirEnvio(true);
       render();
+      marcarResultadoIncerto(true);
       const r = await dispensacaoService.finalizar(payload, chaveEnvio);
+      marcarResultadoIncerto(false);
       carrinho.definirEnvio(false);
       carrinho.limpar();
       carrinho.selecionarPrescricao(null);
@@ -184,9 +196,11 @@ export async function initDispensacao(): Promise<void> {
         window.location.hash = `#/historico?confirmada=${r.id}`;
       }
     } catch (e) {
-      if (lista.isConnected) msg(erro(e));
+      if (e instanceof DispensacaoError && [400,401,403,404,409,422].includes(e.status)) marcarResultadoIncerto(false);
+      if (lista.isConnected) msg(resultadoIncerto ? "Resultado da dispensação incerto. Não repita a operação; confirme com a equipe e consulte o histórico." : erro(e));
     } finally {
       carrinho.definirEnvio(false);
+      if (!MOCK && !authStore.obterUsuario()) { carrinho.limpar(); carrinho.selecionarPrescricao(null); }
       render();
     }
   });

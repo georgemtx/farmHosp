@@ -27,7 +27,7 @@ export class Medicamento {
       String(hoje.getDate()).padStart(2, "0")
     ].join("-");
 
-    return this.dados.validade < dataAtual;
+    return this.dados.validade.slice(0, 10) < dataAtual;
   }
 
   getStatus(): MedicamentoStatus {

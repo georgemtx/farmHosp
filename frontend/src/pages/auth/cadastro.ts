@@ -21,7 +21,7 @@ export function renderCadastro(): string {
       ${renderAuthVisual()}
 
       <section class="auth-form-side">
-        <div class="auth-topbar"><a href="#/medicamentos" class="auth-back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar ao início</a><button type="button" id="auth-theme-toggle" class="auth-theme-button" aria-label="Alternar tema"><i class="bi bi-circle-half" aria-hidden="true"></i></button></div>
+        <div class="auth-topbar"><a href="#/dashboard" class="auth-back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar ao início</a><button type="button" id="auth-theme-toggle" class="auth-theme-button" aria-label="Alternar tema"><i class="bi bi-circle-half" aria-hidden="true"></i></button></div>
 
         <div class="auth-form-container">
 

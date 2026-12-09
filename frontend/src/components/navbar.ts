@@ -5,7 +5,7 @@ export function renderNavbar(): string {
 
       <div class="container-xl">
 
-        <a class="navbar-brand fw-bold" href="/">
+        <a class="navbar-brand fw-bold" href="#/dashboard">
           <i class="bi bi-plus-square-fill me-2"></i>
           FarmaHosp
         </a>
@@ -26,12 +26,19 @@ export function renderNavbar(): string {
 
           <ul class="navbar-nav mx-auto">
 
+            
+
             <li class="nav-item">
-              <span class="nav-link disabled">
-                <i class="bi bi-grid me-1"></i>
-                Visão geral
-              </span>
-            </li>
+
+  <a class="nav-link" href="#/dashboard">
+
+    <i class="bi bi-grid me-2"></i>
+
+    Visão Geral
+
+  </a>
+
+</li>
 
             <li class="nav-item">
               <a class="nav-link" href="#/medicamentos">
@@ -55,6 +62,7 @@ export function renderNavbar(): string {
 
 
 
+          <li class="nav-item dropdown d-none" id="admin-menu"><button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-shield-check me-1"></i>Administração</button><ul class="dropdown-menu"><li><a class="dropdown-item" href="#/usuarios">Usuários</a></li><li><a class="dropdown-item" href="#/auditoria">Logs e auditoria</a></li></ul></li>
           </ul>
 
           <div class="d-flex align-items-center gap-2 flex-wrap">

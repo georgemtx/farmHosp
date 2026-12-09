@@ -8,7 +8,9 @@ export type PerfilProfissional =
   | "FARMACEUTICO"
   | "ENFERMEIRO"
   | "TECNICO_ENFERMAGEM"
-  | "MEDICO";
+  | "MEDICO"
+  | "ADMIN"
+  | "ADMINISTRADOR";
 
 export interface CadastroDTO {
   nome: string;
@@ -22,7 +24,6 @@ export interface CadastroDTO {
 export interface LoginDTO {
   usuario: string;
   senha: string;
-  unidade: UnidadeFarmaceutica;
 }
 
 export interface Usuario {
@@ -35,8 +36,8 @@ export interface Usuario {
 }
 
 export interface CadastroResponse {
-  id: number;
-  status: "PENDENTE" | "ATIVO";
+  id?: number;
+  status?: "PENDENTE" | "ATIVO";
   message: string;
 }
 

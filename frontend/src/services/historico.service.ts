@@ -1,3 +1,5 @@
+import { MOCK as USE_MOCK, listarTudo } from "./api.config";
+import { historico } from "./adapters";
 import { historicoMock } from "../mocks/historico.mock";
 
 import type {
@@ -5,12 +7,7 @@ import type {
   HistoricoResponse,
 } from "../types/historico.types";
 
-const API_URL = (
-  import.meta.env.VITE_API_URL ??
-  "http://localhost:3000/api"
-).replace(/\/$/, "");
 
-import { MOCK as USE_MOCK } from "./prescricao.service";
 
 function normalizar(texto: string): string {
   return texto
@@ -39,8 +36,8 @@ export const historicoService = {
     const page = filtros.page ?? 1;
     const limit = filtros.limit ?? 10;
 
-    if (USE_MOCK) {
-      let registros = [...historicoMock];
+    {
+      let registros = USE_MOCK ? [...historicoMock] : (await listarTudo("/dispensacoes", "dispensacoes", signal)).map(historico);
 
       if (filtros.search) {
         const busca = normalizar(filtros.search);
@@ -125,55 +122,5 @@ export const historicoService = {
       };
     }
 
-    const params = new URLSearchParams();
-
-    params.set("page", String(page));
-    params.set("limit", String(limit));
-
-    if (filtros.search) {
-      params.set("search", filtros.search);
-    }
-
-    if (filtros.dataInicio) {
-      params.set("dataInicio", filtros.dataInicio);
-    }
-
-    if (filtros.dataFim) {
-      params.set("dataFim", filtros.dataFim);
-    }
-
-    const response = await fetch(
-      `${API_URL}/dispensacoes?${params.toString()}`,
-      {
-        headers: {
-          Accept: "application/json",
-        },
-        ...(signal ? { signal } : {}),
-      }
-    );
-
-    if (!response.ok) {
-      const erro = await response
-        .json()
-        .catch(() => null);
-
-      throw new Error(
-        erro?.message ??
-          "Não foi possível carregar o histórico."
-      );
-    }
-
-    const resultado = await response.json();
-
-    if (
-      !Array.isArray(resultado.data) ||
-      !resultado.pagination
-    ) {
-      throw new Error(
-        "Formato de resposta do histórico inválido."
-      );
-    }
-
-    return resultado as HistoricoResponse;
   },
 };

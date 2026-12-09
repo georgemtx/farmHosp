@@ -1,4 +1,6 @@
+import { MOCK as USE_MOCK, apiFetch, listarTudo, desembrulhar } from "./api.config";
 
+import { medicamento } from "./adapters";
 import { medicamentosMock } from "../mocks/medicamentos.mock";
 import { Medicamento } from "../models/Medicamento";
 
@@ -9,21 +11,14 @@ import type {
   PaginatedResponse
 } from "../types/medicamento.types";
 
-const API_URL =
-  import.meta.env.VITE_API_URL ??
-  "http://localhost:3000/api";
-
-const USE_MOCK =
-  (import.meta.env.VITE_USE_MOCK ?? (import.meta.env.VITE_API_URL ? "false" : "true")) === "true";
-
 const medicamentos = [...medicamentosMock];
 
 async function request<T>(
   endpoint: string,
   options?: RequestInit
 ): Promise<T> {
-  const response = await fetch(
-    `${API_URL}${endpoint}`,
+  const response = await apiFetch(
+    `${endpoint}`,
     {
       ...options,
       headers: {
@@ -53,10 +48,11 @@ export const medicamentoService = {
     filtros: MedicamentoFiltros = {}
   ): Promise<PaginatedResponse<MedicamentoData>> {
 
-    if (USE_MOCK) {
+    {
+      const origem = USE_MOCK ? medicamentos : (await listarTudo("/medicamentos", "medicamentos")).map(medicamento);
       const search = filtros.search?.toLowerCase() ?? "";
 
-      const resultado = medicamentos
+      const resultado = origem
         .map(m => new Medicamento({ ...m }).toJSON())
         .filter(m =>
           (
@@ -83,17 +79,7 @@ export const medicamentoService = {
       };
     }
 
-    const params = new URLSearchParams();
 
-    Object.entries(filtros).forEach(([key, value]) => {
-      if (value !== undefined && value !== "") {
-        params.set(key, String(value));
-      }
-    });
-
-    return request<PaginatedResponse<MedicamentoData>>(
-      `/medicamentos?${params.toString()}`
-    );
   },
 
   async cadastrar(
@@ -125,10 +111,10 @@ export const medicamentoService = {
       return novo;
     }
 
-    return request<MedicamentoData>("/medicamentos", {
+    return medicamento(desembrulhar(await request<unknown>("/medicamentos", {
       method: "POST",
       body: JSON.stringify(dados)
-    });
+    })));
   }
 };
 

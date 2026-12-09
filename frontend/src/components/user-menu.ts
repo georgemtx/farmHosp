@@ -7,6 +7,8 @@ const perfis: Record<string, string> = {
   ENFERMEIRO: "Enfermeiro",
   TECNICO_ENFERMAGEM: "Técnico de enfermagem",
   MEDICO: "Médico",
+  ADMIN: "Administrador",
+  ADMINISTRADOR: "Administrador",
 };
 const unidades: Record<string, string> = {
   CENTRAL: "Farmácia Central",
@@ -44,8 +46,10 @@ export function initUserMenu(): void {
   botao?.addEventListener("click", async () => {
     botao.disabled = true;
     try {
+      if (carrinho.emEnvio()) throw new Error("Aguarde a dispensação terminar antes de sair.");
       await authService.logout();
       carrinho.limpar();
+      carrinho.selecionarPrescricao(null);
       authStore.limpar();
       window.location.hash = "#/login";
     } catch (e) {

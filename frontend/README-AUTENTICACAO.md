@@ -1,3 +1,5 @@
+> **Documento histórico.** Para a versão atual sem JWT, consulte `README-INTEGRACAO-RENDER.md`. Os contratos anteriores de cookies/sessão não são usados nesta versão.
+
 # FarmaHosp — autenticação e perfil
 
 Execute `npm ci`, copie `.env.example` para `.env` e execute `npm run build` e `npm run dev`. Acesse `/#/medicamentos` para abrir o menu Minha conta. Login e cadastro também estão em `/#/login` e `/#/cadastro`.

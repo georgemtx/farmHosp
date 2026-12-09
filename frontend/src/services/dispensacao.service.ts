@@ -1,14 +1,10 @@
+import { MOCK as USE_MOCK, apiFetch } from "./api.config";
 import type {
   CriarDispensacaoDTO,
   DispensacaoResponse,
 } from "../types/dispensacao.types";
 
-const API_URL = (
-  import.meta.env.VITE_API_URL ??
-  "http://localhost:3000/api"
-).replace(/\/$/, "");
 
-import { MOCK as USE_MOCK } from "./prescricao.service";
 
 export class DispensacaoError extends Error {
   constructor(
@@ -54,8 +50,8 @@ export const dispensacaoService = {
       }
     }
 
-    const response = await fetch(
-      `${API_URL}/dispensacoes`,
+    const response = await apiFetch(
+      `/dispensacoes`,
       {
         method: "POST",
         headers: {

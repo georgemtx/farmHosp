@@ -1,108 +1,30 @@
-import type {
-  CadastroDTO,
-  CadastroResponse,
-  LoginDTO,
-  LoginResponse,
-  Usuario,
-} from "../types/auth.types";
-
-const API_URL = (
-  import.meta.env.VITE_API_URL ??
-  "http://localhost:3000/api"
-).replace(/\/$/, "");
-
-const USE_MOCK =
-  import.meta.env.VITE_USE_MOCK === "true";
-
-async function request<T>(
-  endpoint: string,
-  dados: unknown
-): Promise<T> {
-  const response = await fetch(
-    `${API_URL}${endpoint}`,
-    {
-      method: "POST",
-
-      credentials: "include",
-
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-
-      body: JSON.stringify(dados),
-    }
-  );
-
-  const resultado = await response
-    .json()
-    .catch(() => null);
-
-  if (!response.ok) {
-    throw new Error(
-      resultado?.message ??
-      "Não foi possível concluir a operação."
-    );
-  }
-
-  if (!resultado) {
-    throw new Error("Resposta inválida do servidor.");
-  }
-
-  return (resultado.data ?? resultado) as T;
+import { MOCK, apiJson, objeto, desembrulhar, texto, inteiro } from './api.config';
+import type { CadastroDTO, CadastroResponse, LoginDTO, LoginResponse, Usuario } from '../types/auth.types';
+import { authStore } from '../store/auth.store';
+function usuarioNormalizado(raw: unknown): Usuario {
+  const u = objeto(raw);
+  return { id: inteiro(u.id,'usuario.id',1), nome: texto(u.nome,'usuario.nome'), email: typeof u.email === 'string' ? u.email : '', matricula: typeof u.matricula === 'string' ? u.matricula : '', perfil: texto(u.perfil ?? u.role,'usuario.perfil').toUpperCase() as Usuario['perfil'], unidade: (typeof u.unidade === 'string' ? u.unidade : 'Não informada') as Usuario['unidade'] };
 }
-
 export const authService = {
-  async cadastrar(
-    dados: CadastroDTO
-  ): Promise<CadastroResponse> {
-
-    if (USE_MOCK) {
-      await new Promise<void>((resolve) =>
-        setTimeout(resolve, 600)
-      );
-
-      return {
-        id: 1,
-        status: "PENDENTE",
-        message:
-          "Simulação: solicitação de cadastro recebida.",
-      };
+  async cadastrar(dados: CadastroDTO): Promise<CadastroResponse> {
+    if (MOCK) return {id:1,status:'PENDENTE',message:'Simulação: cadastro não enviado.'};
+    const raw = await apiJson('/usuarios',{method:'POST',body:JSON.stringify(dados)});
+    const d = desembrulhar(raw);
+    const r = d && typeof d === 'object' && !Array.isArray(d) ? objeto(d) : {};
+    return {message:typeof r.message === 'string'?r.message:'Cadastro recebido pelo servidor. Confirme seu acesso com a administração.'};
+  },
+  async login(dados: LoginDTO): Promise<LoginResponse> {
+    if (MOCK) throw new Error('Autenticação indisponível no modo demonstração.');
+    // Hipótese de contrato: identificador enviado no campo email; ajustar após confirmação da equipe.
+    const raw = await apiJson('/usuarios/login',{method:'POST',body:JSON.stringify({email:dados.usuario,senha:dados.senha})});
+    const envelope = objeto(raw);
+    const r = objeto(desembrulhar(raw));
+    if (envelope.success === false || envelope.sucesso === false || envelope.ok === false || r.success === false || r.sucesso === false || r.ok === false) {
+      throw new Error('Login não confirmado pelo servidor.');
     }
-
-    return request<CadastroResponse>(
-      "/auth/register",
-      dados
-    );
+    const usuario = usuarioNormalizado(r.usuario ?? r.user ?? r);
+    return {usuario};
   },
-
-  async login(
-    dados: LoginDTO
-  ): Promise<LoginResponse> {
-
-    if (USE_MOCK) {
-      throw new Error(
-        "Autenticação real indisponível no modo demonstração."
-      );
-    }
-
-    return request<LoginResponse>(
-      "/auth/login",
-      dados
-    );
-  },
-  async logout(): Promise<void> {
-    if (USE_MOCK) return;
-    const r = await fetch(`${API_URL}/auth/logout`, {method:'POST',credentials:'include'});
-    if (!r.ok && r.status !== 401) throw new Error('Não foi possível encerrar a sessão.');
-  },
-  async obterSessao(): Promise<Usuario | null> {
-    if (USE_MOCK) return null;
-    const r = await fetch(`${API_URL}/auth/me`, {credentials:'include',headers:{Accept:'application/json'}});
-    if (r.status === 401) return null;
-    if (!r.ok) throw new Error('Não foi possível consultar a sessão.');
-    const body = await r.json(); const data = body.data ?? body; const u = data.usuario ?? data;
-    if(typeof u?.id !== 'number' || typeof u.nome !== 'string' || typeof u.perfil !== 'string' || typeof u.unidade !== 'string') throw new Error('Sessão inválida.');
-    return u as Usuario;
-  },
+  async logout(): Promise<void> { /* Sem sessão de servidor informada; a interface limpa o perfil local. */ },
+  async obterSessao(): Promise<Usuario | null> { return authStore.obterUsuario(); },
 };
