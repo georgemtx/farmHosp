@@ -56,13 +56,16 @@ export async function buscarUsuarioPorMatricula(matricula: string) {
 }
 
 // Buscar usuário por e-mail ou matrícula
-export async function buscarUsuarioPorIdentificador(identificador: string) {
+export async function buscarUsuarioPorIdentificador(
+  identificador: string,
+) {
   const resultado = await pool.query(
     `SELECT *
      FROM usuarios
-     WHERE email = $1 OR matricula = $2
+     WHERE LOWER(TRIM(email)) = LOWER($1)
+        OR TRIM(matricula) = $1
      LIMIT 1`,
-    [identificador, identificador],
+    [identificador.trim()],
   );
 
   return resultado.rows[0];
