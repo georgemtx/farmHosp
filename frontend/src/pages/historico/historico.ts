@@ -48,9 +48,10 @@ export function renderHistorico(): string {
   return `
     <main class="container-xl historico-page">
 
-      <header class="historico-header">
+      <header class="historico-header fh-section-header">
 
         <div>
+          <span class="fh-eyebrow">Acompanhamento</span>
           <h1>Histórico de dispensações</h1>
 
           <p class="fh-muted mb-0">

@@ -1,6 +1,6 @@
 .historico-page {
-  max-width: 1440px;
-  padding: 32px;
+  max-width: var(--fh-width);
+  padding: 32px var(--fh-gutter);
   min-height: 75vh;
   color: var(--fh-text);
 }
@@ -18,10 +18,7 @@
 }
 
 .historico-header h1 {
-  font-size: 1.8rem;
-  font-weight: 700;
   margin-bottom: 6px;
-  color: var(--fh-text);
 }
 
 /* =========================
@@ -52,8 +49,8 @@
 
   border-radius: 12px;
 
-  background: rgba(8, 127, 114, 0.12);
-  color: var(--fh-success);
+  background: var(--fh-tint);
+  color: var(--fh-link);
 
   font-size: 1.5rem;
 }
@@ -139,7 +136,7 @@
 }
 
 .historico-table tbody tr:hover td {
-  background: rgba(8, 127, 114, 0.035);
+  background: color-mix(in srgb, var(--fh-link) 4%, transparent);
 }
 
 .historico-money {
@@ -312,7 +309,7 @@
 }
 
 [data-bs-theme="dark"] .historico-table tbody tr:hover td {
-  background: rgba(45, 212, 191, 0.04);
+  background: color-mix(in srgb, var(--fh-link) 4%, transparent);
 }
 
 /* =========================

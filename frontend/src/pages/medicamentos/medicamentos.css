@@ -93,9 +93,9 @@
 ======================================== */
 
 .catalogo-page {
-  max-width: 1440px;
+  max-width: var(--fh-width);
   width: 100%;
-  padding: 32px;
+  padding: 32px var(--fh-gutter);
   margin: 0 auto;
 }
 
@@ -112,10 +112,6 @@
 }
 
 .catalogo-header h1 {
-  color: var(--fh-text);
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.6px;
   margin: 0 0 4px;
 }
 
@@ -241,7 +237,7 @@
 
 .campo-pesquisa:focus-within {
   border-color: var(--fh-primary);
-  box-shadow: 0 0 0 3px rgba(8, 127, 114, 0.12);
+  box-shadow: 0 0 0 3px var(--bs-focus-ring-color);
 }
 
 .filtro-lote {
@@ -284,7 +280,7 @@
 }
 
 .catalogo-table tbody tr:hover td {
-  background: rgba(8, 127, 114, 0.035);
+  background: color-mix(in srgb, var(--fh-link) 4%, transparent);
 }
 
 .catalogo-table tbody td:first-child {
@@ -355,7 +351,7 @@
 }
 
 .btn-adicionar:hover:not(:disabled) {
-  background: #06675d;
+  background: var(--fh-primary-hover);
 }
 
 .btn-adicionar:disabled {
@@ -400,7 +396,7 @@
 }
 
 [data-bs-theme="dark"] .catalogo-table tbody tr:hover td {
-  background: rgba(45, 212, 191, 0.06);
+  background: color-mix(in srgb, var(--fh-link) 6%, transparent);
 }
 
 /* ========================================

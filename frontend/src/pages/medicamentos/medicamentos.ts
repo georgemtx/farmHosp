@@ -257,10 +257,11 @@ export function renderMedicamentos(): string {
            CABEÇALHO
       ======================================= -->
 
-      <header class="catalogo-header">
+      <header class="catalogo-header fh-section-header">
 
         <div>
 
+          <span class="fh-eyebrow">Estoque e lotes</span>
           <h1>Medicamentos</h1>
 
           <p>Controle de estoque e lotes</p>

@@ -7,7 +7,7 @@ import type {
 } from "../../types/auth.types";
 
 import {
-  renderAuthVisual,
+  renderAuthLayout,
   renderUnidades,
   renderPassword,
   initPasswordToggle,
@@ -15,22 +15,12 @@ import {
 } from "./auth.utils";
 
 export function renderCadastro(): string {
-  return `
-    <main class="auth-page">
-
-      ${renderAuthVisual()}
-
-      <section class="auth-form-side">
-        <div class="auth-topbar"><a href="#/dashboard" class="auth-back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar ao início</a><button type="button" id="auth-theme-toggle" class="auth-theme-button" aria-label="Alternar tema"><i class="bi bi-circle-half" aria-hidden="true"></i></button></div>
-
-        <div class="auth-form-container">
-
-          <header class="auth-header"><div class="auth-user-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></div>
-
-            <h2>Criar conta</h2>
-
-            <p>Solicite seu acesso ao FarmaHosp.</p>
-
+  return renderAuthLayout(`
+          <header class="auth-header">
+            <a href="#/login" class="auth-back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar ao login</a>
+            <span class="fh-eyebrow">Primeiro acesso</span>
+            <h1 id="auth-title">Solicite seu cadastro</h1>
+            <p>Preencha seus dados profissionais para solicitar acesso ao VidaMed.</p>
           </header>
 
           <div
@@ -206,7 +196,7 @@ export function renderCadastro(): string {
               id="cadastro-submit"
               class="auth-submit"
             >
-              Solicitar cadastro
+              Solicitar cadastro <i class="bi bi-arrow-right" aria-hidden="true"></i>
             </button>
 
           </form>
@@ -216,22 +206,16 @@ export function renderCadastro(): string {
             <a href="#/login">Entrar</a>
           </div>
 
-          <footer class="auth-footer">
+          <div class="auth-footer">
 
-            <i class="bi bi-shield-check"></i>
+            <i class="bi bi-shield-check" aria-hidden="true"></i>
 
             <span>
               Acesso sujeito à autorização institucional.
             </span>
 
-          </footer>
-
-        </div>
-
-      </section>
-
-    </main>
-  `;
+          </div>
+  `, true);
 }
 
 export function initCadastro(): void {
@@ -450,7 +434,7 @@ export function initCadastro(): void {
 
       if (form.isConnected && !concluido) {
         submit.disabled = false;
-        submit.textContent = "Solicitar cadastro";
+        submit.innerHTML = 'Solicitar cadastro <i class="bi bi-arrow-right" aria-hidden="true"></i>';
       }
     }
   });

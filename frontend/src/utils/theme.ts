@@ -17,22 +17,17 @@ function applyTheme(theme: Theme): void {
   );
 
   localStorage.setItem("farmahosp-theme", theme);
+  syncThemeControls();
+}
 
-  const button = document.querySelector("#theme-toggle");
-
-  if (button) {
-    button.innerHTML =
-      theme === "dark"
-        ? '<i class="bi bi-sun"></i>'
-        : '<i class="bi bi-moon-stars"></i>';
-
-    button.setAttribute(
-      "aria-label",
-      theme === "dark"
-        ? "Ativar modo claro"
-        : "Ativar modo escuro"
-    );
-  }
+export function syncThemeControls(): void {
+  const dark = document.documentElement.getAttribute("data-bs-theme") === "dark";
+  document.querySelectorAll("#theme-toggle, #auth-theme-toggle").forEach((button) => {
+    button.innerHTML = `<i class="bi ${dark ? "bi-sun" : "bi-moon-stars"}" aria-hidden="true"></i>`;
+    const action = dark ? "Ativar tema claro" : "Ativar tema escuro";
+    button.setAttribute("aria-label", action);
+    button.setAttribute("title", action);
+  });
 }
 
 export function toggleTheme(): void {

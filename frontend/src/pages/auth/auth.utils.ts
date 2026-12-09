@@ -1,32 +1,38 @@
-export function renderAuthVisual(): string {
+import { renderBrand } from "../../components/brand";
+import { renderFooter } from "../../components/footer";
+import { MOCK } from "../../services/api.config";
+
+export function renderAuthLayout(content: string, cadastro = false): string {
   return `
-    <section class="auth-visual">
-
-      <div class="auth-image"></div>
-      <div class="auth-overlay"></div>
-
-      <div class="auth-visual-content">
-
-        <div class="auth-brand">
-          <i class="bi bi-hospital"></i>
-          <span>FarmaHosp</span>
+    <header class="auth-topbar">
+      <div class="fh-wrap auth-topbar-inner">
+        ${renderBrand(MOCK ? "#/dashboard" : "#/login")}
+        <div class="auth-topbar-actions">
+          <span class="auth-portal-label"><i class="bi bi-buildings" aria-hidden="true"></i> Portal do colaborador</span>
+          <button type="button" id="auth-theme-toggle" class="fh-icon-button" aria-label="Alternar tema">
+            <i class="bi bi-moon-stars" aria-hidden="true"></i>
+          </button>
         </div>
-
-        <div class="auth-visual-text">
-
-          <h1>
-            Cuidado em cada dispensação.
-          </h1>
-
-          <p>
-            Gestão farmacêutica hospitalar.
-          </p>
-
-        </div>
-
       </div>
-
-    </section>
+    </header>
+    <main class="auth-page${cadastro ? " auth-page-registration" : ""}">
+      <div class="fh-wrap auth-layout">
+        <section class="auth-visual" aria-label="Sobre o VidaMed">
+          <div class="auth-visual-content">
+            <span class="auth-visual-tag"><i class="bi bi-hospital" aria-hidden="true"></i> Farmácia hospitalar</span>
+            <div class="auth-visual-text">
+              <span class="auth-visual-accent" aria-hidden="true"></span>
+              <h2>Excelência e Segurança<br class="d-none d-xl-block"> na saúde.</h2>
+              <p>Estoque, prescrições e dispensações em um só lugar, para quem cuida todos os dias.</p>
+            </div>
+          </div>
+        </section>
+        <section class="auth-form-side" aria-labelledby="auth-title">
+          <div class="auth-form-container">${content}</div>
+        </section>
+      </div>
+    </main>
+    ${renderFooter(true)}
   `;
 }
 
@@ -50,7 +56,7 @@ export function renderPassword(
 ): string {
   return `
     <div class="auth-input-wrapper">
-
+      <i class="bi bi-lock auth-field-icon" aria-hidden="true"></i>
       <input
         type="password"
         id="${id}"
@@ -68,7 +74,7 @@ export function renderPassword(
         aria-label="Mostrar senha"
         aria-pressed="false"
       >
-        <i class="bi bi-eye"></i>
+        <i class="bi bi-eye" aria-hidden="true"></i>
       </button>
 
     </div>
@@ -101,8 +107,8 @@ export function initPasswordToggle(
         input.type = mostrar ? "text" : "password";
 
         button.innerHTML = mostrar
-          ? '<i class="bi bi-eye-slash"></i>'
-          : '<i class="bi bi-eye"></i>';
+          ? '<i class="bi bi-eye-slash" aria-hidden="true"></i>'
+          : '<i class="bi bi-eye" aria-hidden="true"></i>';
 
         button.setAttribute(
           "aria-label",
