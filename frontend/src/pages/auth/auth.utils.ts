@@ -42,11 +42,11 @@ export function renderUnidades(): string {
   return `
     <option value="">Selecione</option>
     <option value="CENTRAL">Farmácia Central</option>
-    <option value="UTI">UTI Adulto</option>
-    <option value="CENTRO_CIRURGICO">
+    <option value="UTI" disabled>UTI Adulto</option>
+    <option value="CENTRO_CIRURGICO" disabled>
       Centro Cirúrgico
     </option>
-    <option value="ONCOLOGIA">Oncologia</option>
+    <option value="ONCOLOGIA" disabled>Oncologia</option>
   `;
 }
 
@@ -54,7 +54,7 @@ export function renderPassword(
   id: string,
   name: string,
   placeholder: string,
-  autocomplete = "new-password"
+  autocomplete = "new-password",
 ): string {
   return `
     <div class="auth-input-wrapper">
@@ -83,17 +83,11 @@ export function renderPassword(
   `;
 }
 
-export function initPasswordToggle(
-  container: HTMLElement
-): void {
+export function initPasswordToggle(container: HTMLElement): void {
   container
-    .querySelectorAll<HTMLButtonElement>(
-      "[data-password-target]"
-    )
+    .querySelectorAll<HTMLButtonElement>("[data-password-target]")
     .forEach((button) => {
-
       button.addEventListener("click", () => {
-
         const id = button.dataset.passwordTarget;
 
         if (!id) return;
@@ -114,13 +108,10 @@ export function initPasswordToggle(
 
         button.setAttribute(
           "aria-label",
-          mostrar ? "Ocultar senha" : "Mostrar senha"
+          mostrar ? "Ocultar senha" : "Mostrar senha",
         );
 
-        button.setAttribute(
-          "aria-pressed",
-          String(mostrar)
-        );
+        button.setAttribute("aria-pressed", String(mostrar));
       });
     });
 }
@@ -128,7 +119,7 @@ export function initPasswordToggle(
 export function exibirAuthFeedback(
   elemento: HTMLElement,
   mensagem: string,
-  tipo: "success" | "danger" | "warning"
+  tipo: "success" | "danger" | "warning",
 ): void {
   const alerta = document.createElement("div");
 
