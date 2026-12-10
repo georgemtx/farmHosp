@@ -134,6 +134,14 @@ export async function cadastrarUsuario(
     throw criarErro("Perfil profissional inválido.", 400);
   }
 
+  // O cadastro público nunca pode criar contas administrativas.
+  if (perfil === "ADMIN" || perfil === "ADMINISTRADOR") {
+    throw criarErro(
+      "Perfis administrativos só podem ser provisionados diretamente no banco de dados.",
+      403,
+    );
+  }
+
   const emailNormalizado = email.trim().toLowerCase();
   const matriculaNormalizada = matricula.trim();
 
@@ -261,6 +269,16 @@ export async function atualizarUsuario(
 
   if (!validarPerfil(perfil)) {
     throw criarErro("Perfil profissional inválido.", 400);
+  }
+
+  if (
+    dados.perfil !== undefined &&
+    (perfil === "ADMIN" || perfil === "ADMINISTRADOR")
+  ) {
+    throw criarErro(
+      "Não é permitido atribuir perfil administrativo por esta operação.",
+      403,
+    );
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import * as service from "../services/medicamentoService.js";
+import type { RequestAutenticado } from "../middlewares/autenticacao.js";
 
 export async function listar(_req: Request, res: Response) {
   try {
@@ -16,8 +17,8 @@ export async function listar(_req: Request, res: Response) {
 
 export async function cadastrar(req: Request, res: Response) {
   try {
-    // Sem autenticação no backend, não existe usuário verificado na requisição.
-    const resultado = await service.cadastrarMedicamento(req.body, null);
+    const usuarioId = (req as RequestAutenticado).usuario?.id ?? null;
+    const resultado = await service.cadastrarMedicamento(req.body, usuarioId);
     res.status(201).json(resultado);
   } catch (erro) {
     const erroApp = erro as Error & { statusCode?: number };
@@ -31,7 +32,8 @@ export async function cadastrar(req: Request, res: Response) {
 export async function atualizar(req: Request, res: Response) {
   try {
     const id = Number(req.params.id);
-    const resultado = await service.atualizarMedicamento(id, req.body, null);
+    const usuarioId = (req as RequestAutenticado).usuario?.id ?? null;
+    const resultado = await service.atualizarMedicamento(id, req.body, usuarioId);
 
     res.json(resultado);
   } catch (erro) {

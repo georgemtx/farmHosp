@@ -14,7 +14,7 @@ interface ItemHistoricoRow {
 interface DispensacaoHistoricoRow {
   id: number;
   prescricao_id: number;
-  valor_total: number;
+  valor_total: string;
   criado_em: string;
   leito: string;
   paciente_id: number | null;
@@ -166,7 +166,7 @@ export async function listarDispensacoes() {
         nome: row.medico_nome,
         especialidade: row.medico_especialidade ?? "",
       },
-      valorTotal: row.valor_total,
+      valorTotal: Number(row.valor_total),
       criadoEm: row.criado_em,
       itens: row.itens,
     };
