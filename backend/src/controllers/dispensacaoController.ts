@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 
 import * as service from "../services/dispensacaoService.js";
+import type { RequestAutenticado } from "../middlewares/autenticacao.js";
 
 // Listar dispensações
 export async function listar(req: Request, res: Response) {
@@ -20,17 +21,14 @@ export async function listar(req: Request, res: Response) {
 // Cadastrar dispensação
 export async function cadastrar(req: Request, res: Response) {
   try {
-    const idInformado = req.header("x-usuario-id");
-    const usuarioId = idInformado ? Number(idInformado) : null;
-
     const usuarioResponsavel =
-      usuarioId !== null && Number.isInteger(usuarioId) && usuarioId > 0
-        ? usuarioId
-        : null;
+      (req as RequestAutenticado).usuario?.id ?? null;
+    const idempotencyKey = req.header("idempotency-key");
 
     const resultado = await service.realizarDispensacao(
       req.body,
       usuarioResponsavel,
+      idempotencyKey,
     );
 
     res.status(201).json(resultado);

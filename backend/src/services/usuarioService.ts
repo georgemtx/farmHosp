@@ -14,6 +14,17 @@ type PerfilProfissional =
   | "ADMIN"
   | "ADMINISTRADOR";
 
+interface UsuarioBanco {
+  id: number;
+  nome: string;
+  email: string;
+  matricula: string | null;
+  unidade: string | null;
+  perfil: string;
+  ativo: boolean;
+  senha_hash: string;
+}
+
 // Criar erros da aplicação
 function criarErro(mensagem: string, statusCode: number) {
   return Object.assign(new Error(mensagem), { statusCode });
@@ -43,14 +54,28 @@ function validarPerfil(valor: unknown): valor is PerfilProfissional {
 }
 
 // Remover informações sensíveis
-function dadosPublicos(usuario: any) {
+function normalizarPerfil(valor: unknown): PerfilProfissional {
+  if (typeof valor !== "string") {
+    throw criarErro("Perfil profissional inválido.", 500);
+  }
+
+  const perfil = valor.trim().toUpperCase();
+
+  if (!validarPerfil(perfil)) {
+    throw criarErro("Perfil profissional inválido.", 500);
+  }
+
+  return perfil;
+}
+
+function dadosPublicos(usuario: UsuarioBanco) {
   return {
     id: usuario.id,
     nome: usuario.nome,
     email: usuario.email,
-    matricula: usuario.matricula,
-    unidade: usuario.unidade,
-    perfil: usuario.perfil,
+    matricula: usuario.matricula ?? "",
+    unidade: usuario.unidade ?? "",
+    perfil: normalizarPerfil(usuario.perfil),
   };
 }
 
@@ -172,11 +197,11 @@ export async function cadastrarUsuario(
 export async function atualizarUsuario(
   id: number,
   dados: {
-    nome: string;
-    email: string;
-    matricula: string;
-    unidade: UnidadeFarmaceutica;
-    perfil: PerfilProfissional;
+    nome?: string;
+    email?: string;
+    matricula?: string;
+    unidade?: UnidadeFarmaceutica;
+    perfil?: PerfilProfissional;
   },
   usuarioId: number | null,
 ) {
@@ -184,25 +209,17 @@ export async function atualizarUsuario(
     throw criarErro("ID de usuário inválido.", 400);
   }
 
-  const { nome, email, matricula, unidade, perfil } = dados;
-
   if (
-    typeof nome !== "string" ||
-    typeof email !== "string" ||
-    typeof matricula !== "string" ||
-    !nome.trim() ||
-    !email.trim() ||
-    !matricula.trim()
+    (dados.nome !== undefined && typeof dados.nome !== "string") ||
+    (dados.email !== undefined && typeof dados.email !== "string") ||
+    (dados.matricula !== undefined &&
+      typeof dados.matricula !== "string") ||
+    (dados.unidade !== undefined &&
+      typeof dados.unidade !== "string") ||
+    (dados.perfil !== undefined &&
+      typeof dados.perfil !== "string")
   ) {
     throw criarErro("Preencha todos os campos obrigatórios.", 400);
-  }
-
-  if (!validarUnidade(unidade)) {
-    throw criarErro("Unidade farmacêutica inválida.", 400);
-  }
-
-  if (!validarPerfil(perfil)) {
-    throw criarErro("Perfil profissional inválido.", 400);
   }
 
   const usuario = await usuarioRepository.buscarUsuarioPorId(id);
@@ -215,31 +232,59 @@ export async function atualizarUsuario(
     throw criarErro("Não é possível atualizar um usuário desativado.", 400);
   }
 
-  const emailNormalizado = email.trim().toLowerCase();
-  const matriculaNormalizada = matricula.trim();
+  const nome =
+    dados.nome !== undefined ? dados.nome.trim() : usuario.nome;
+  const email =
+    dados.email !== undefined
+      ? dados.email.trim().toLowerCase()
+      : usuario.email;
+  const matricula =
+    dados.matricula !== undefined
+      ? dados.matricula.trim()
+      : usuario.matricula ?? "";
+  const unidade =
+    dados.unidade !== undefined
+      ? dados.unidade
+      : usuario.unidade;
+  const perfil =
+    dados.perfil !== undefined
+      ? dados.perfil
+      : normalizarPerfil(usuario.perfil);
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado)) {
+  if (!nome || !email || !matricula) {
+    throw criarErro("Preencha todos os campos obrigatórios.", 400);
+  }
+
+  if (!validarUnidade(unidade)) {
+    throw criarErro("Unidade farmacêutica inválida.", 400);
+  }
+
+  if (!validarPerfil(perfil)) {
+    throw criarErro("Perfil profissional inválido.", 400);
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw criarErro("Informe um e-mail válido.", 400);
   }
 
   const emailExistente =
-    await usuarioRepository.buscarUsuarioPorEmail(emailNormalizado);
+    await usuarioRepository.buscarUsuarioPorEmail(email);
 
   if (emailExistente && emailExistente.id !== id) {
     throw criarErro("Este e-mail já está sendo utilizado.", 409);
   }
 
   const matriculaExistente =
-    await usuarioRepository.buscarUsuarioPorMatricula(matriculaNormalizada);
+    await usuarioRepository.buscarUsuarioPorMatricula(matricula);
 
   if (matriculaExistente && matriculaExistente.id !== id) {
     throw criarErro("Esta matrícula já está sendo utilizada.", 409);
   }
 
   const usuarioAtualizado = await usuarioRepository.atualizarUsuario(id, {
-    nome: nome.trim(),
-    email: emailNormalizado,
-    matricula: matriculaNormalizada,
+    nome,
+    email,
+    matricula,
     unidade,
     perfil,
   });
@@ -352,7 +397,8 @@ export async function login(dados: { usuario: string; senha: string }) {
     },
   });
 
-  return {
-    usuario: dadosPublicos(usuario),
-  };
+  const usuarioPublico = dadosPublicos(usuario);
+
+  // O FarmaHosp não utiliza token: o login retorna somente os dados públicos.
+  return { usuario: usuarioPublico };
 }

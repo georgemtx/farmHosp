@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 
 import * as service from "../services/usuarioService.js";
+import type { RequestAutenticado } from "../middlewares/autenticacao.js";
 
 // Listar usuários
 export async function listar(req: Request, res: Response) {
@@ -100,15 +101,7 @@ export async function desativar(req: Request, res: Response) {
 
 // Identificar usuário responsável, quando informado
 function obterUsuarioId(req: Request): number | null {
-  const idInformado = req.header("x-usuario-id");
-
-  if (!idInformado) {
-    return null;
-  }
-
-  const id = Number(idInformado);
-
-  return Number.isInteger(id) && id > 0 ? id : null;
+  return (req as RequestAutenticado).usuario?.id ?? null;
 }
 
 // Realizar login

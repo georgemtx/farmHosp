@@ -8,13 +8,29 @@ export interface Medicamento {
 }
 
 export interface ItemDispensacao {
-  item_prescricao_id: number;
+  itemPrescricaoId: number;
+  medicamentoId: number;
   quantidade: number;
 }
 
 export interface DadosDispensacao {
+  prescricaoId: number;
+  pacienteId: number;
+  leito: string;
+  itens: ItemDispensacao[];
+}
+
+export interface ItemDispensacaoLegado {
+  item_prescricao_id: number;
+  medicamento_id?: number;
+  quantidade: number;
+}
+
+export interface DadosDispensacaoLegado {
   prescricao_id: number;
-  medicamentos: ItemDispensacao[];
+  paciente_id?: number;
+  leito?: string;
+  medicamentos: ItemDispensacaoLegado[];
 }
 
 export interface ErroAplicacao extends Error {
