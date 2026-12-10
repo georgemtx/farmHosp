@@ -14,7 +14,6 @@ import type {
   LoginResponse,
   Usuario,
 } from "../types/auth.types";
-
 import { authStore } from "../store/auth.store";
 
 function usuarioNormalizado(raw: unknown): Usuario {
@@ -99,8 +98,9 @@ export const authService = {
     const usuario = usuarioNormalizado(
       resposta.usuario ?? resposta.user ?? resposta,
     );
+    const token = texto(resposta.token, "token");
 
-    return { usuario };
+    return { token, usuario };
   },
 
   async logout(): Promise<void> {

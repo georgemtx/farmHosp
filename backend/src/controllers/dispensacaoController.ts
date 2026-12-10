@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 
 import * as service from "../services/dispensacaoService.js";
 import type { RequestAutenticado } from "../middlewares/autenticacao.js";
+import { responderErro } from "./responderErro.js";
 
 // Listar dispensações
 export async function listar(req: Request, res: Response) {
@@ -33,10 +34,6 @@ export async function cadastrar(req: Request, res: Response) {
 
     res.status(201).json(resultado);
   } catch (erro) {
-    const erroApp = erro as Error & { statusCode?: number };
-
-    res.status(erroApp.statusCode || 500).json({
-      erro: erroApp.message || "Erro ao realizar a dispensação.",
-    });
+    responderErro(res, erro, "Erro ao realizar a dispensação.");
   }
 }

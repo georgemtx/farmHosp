@@ -1,5 +1,9 @@
 import type { Request, Response, NextFunction } from "express";
 import { pool } from "../config/db.js";
+import {
+  ErroTokenInvalido,
+  validarToken,
+} from "../services/jwtService.js";
 
 export type PerfilProfissional =
   | "FARMACEUTICO"
@@ -18,30 +22,21 @@ export interface RequestAutenticado extends Request {
   usuario?: UsuarioAutenticado;
 }
 
-/**
- * Identifica o usuário informado pelo frontend para fins de auditoria.
- * Não utiliza token. O cabeçalho não é um mecanismo de autenticação segura:
- * qualquer cliente HTTP pode alterá-lo. A API apenas confirma que o ID existe
- * e pertence a um usuário ativo antes de associá-lo aos registros de auditoria.
- */
 export async function autenticar(
   req: Request,
   res: Response,
   next: NextFunction,
 ): Promise<void> {
-  const usuarioIdInformado = req.header("x-usuario-id");
+  const autorizacao = req.header("authorization");
+  const correspondencia = autorizacao?.match(/^Bearer\s+(.+)$/i);
 
-  if (!usuarioIdInformado) {
-    next();
-    return;
-  }
-
-  if (!/^\d+$/.test(usuarioIdInformado)) {
-    res.status(400).json({ erro: "Identificador de usuário inválido." });
+  if (!correspondencia) {
+    res.status(401).json({ erro: "Autenticação necessária." });
     return;
   }
 
   try {
+    const identidade = validarToken(correspondencia[1]);
     const resultado = await pool.query<{
       id: number;
       perfil: PerfilProfissional;
@@ -49,32 +44,39 @@ export async function autenticar(
       `SELECT id, UPPER(perfil) AS perfil
        FROM usuarios
        WHERE id = $1 AND ativo = TRUE`,
-      [Number(usuarioIdInformado)],
+      [identidade.id],
     );
 
     const usuario = resultado.rows[0];
 
     if (!usuario) {
-      res.status(401).json({ erro: "Usuário informado não encontrado ou inativo." });
+      res.status(401).json({ erro: "Usuário não encontrado ou inativo." });
       return;
     }
 
     (req as RequestAutenticado).usuario = usuario;
     next();
   } catch (erro) {
+    if (erro instanceof ErroTokenInvalido) {
+      res.status(401).json({ erro: "Token inválido ou expirado." });
+      return;
+    }
+
     next(erro);
   }
 }
 
-/**
- * Mantido para compatibilidade com as rotas existentes.
- * A identificação por x-usuario-id serve somente para auditoria e não deve
- * ser tratada como autorização administrativa.
- */
 export function somenteAdministrador(
-  _req: Request,
-  _res: Response,
+  req: Request,
+  res: Response,
   next: NextFunction,
 ): void {
+  const perfil = (req as RequestAutenticado).usuario?.perfil;
+
+  if (perfil !== "ADMIN" && perfil !== "ADMINISTRADOR") {
+    res.status(403).json({ erro: "Permissão insuficiente." });
+    return;
+  }
+
   next();
 }

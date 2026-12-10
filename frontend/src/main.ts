@@ -206,16 +206,15 @@ window.addEventListener("hashchange", () => { if (sessaoPronta) renderPage(); })
 
 initUserMenu();
 window.addEventListener("auth:changed", initUserMenu);
+window.addEventListener("auth:changed", () => {
+  if (sessaoPronta && !authStore.obterUsuario()) {
+    window.location.hash = "#/login";
+  }
+});
 window.addEventListener("auth:changed", () => { document.getElementById("admin-menu")?.classList.toggle("d-none", !adminAutorizado()); });
 let sessaoPronta = false;
-let sessaoAlterada = false;
-window.addEventListener("auth:changed", () => {
-  sessaoAlterada = true;
-});
 void authService
   .obterSessao()
-  .then((usuario) => {
-    if (!sessaoAlterada && usuario) authStore.definirUsuario(usuario);
-  })
+  .then(() => undefined)
   .catch((error) => console.warn("Sessão indisponível:", error))
   .finally(() => { sessaoPronta = true; renderPage(); });

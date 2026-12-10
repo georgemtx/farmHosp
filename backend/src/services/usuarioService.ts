@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 
 import * as usuarioRepository from "../repositories/usuarioRepository.js";
 import * as logsService from "./logsService.js";
+import { gerarToken } from "./jwtService.js";
 
 // Tipos aceitos pelo sistema
 type UnidadeFarmaceutica = "CENTRAL" | "UTI" | "CENTRO_CIRURGICO" | "ONCOLOGIA";
@@ -381,23 +382,7 @@ export async function login(dados: { usuario: string; senha: string }) {
     throw criarErro("Usuário ou senha incorretos.", 401);
   }
 
-  // Verificar se a senha já está criptografada
-  const senhaCriptografada = /^\$2[aby]\$/.test(usuario.senha_hash);
-
-  let senhaValida = false;
-
-  if (senhaCriptografada) {
-    senhaValida = await bcrypt.compare(senha, usuario.senha_hash);
-  } else {
-    // Compatibilidade temporária com senhas antigas em texto puro
-    senhaValida = senha === usuario.senha_hash;
-
-    if (senhaValida) {
-      const novoHash = await bcrypt.hash(senha, 10);
-
-      await usuarioRepository.atualizarSenhaHash(usuario.id, novoHash);
-    }
-  }
+  const senhaValida = await bcrypt.compare(senha, usuario.senha_hash);
 
   if (!senhaValida) {
     throw criarErro("Usuário ou senha incorretos.", 401);
@@ -416,7 +401,10 @@ export async function login(dados: { usuario: string; senha: string }) {
   });
 
   const usuarioPublico = dadosPublicos(usuario);
+  const token = gerarToken({
+    id: usuarioPublico.id,
+    perfil: usuarioPublico.perfil,
+  });
 
-  // O FarmaHosp não utiliza token: o login retorna somente os dados públicos.
-  return { usuario: usuarioPublico };
+  return { token, usuario: usuarioPublico };
 }

@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 
 import * as service from "../services/usuarioService.js";
 import type { RequestAutenticado } from "../middlewares/autenticacao.js";
+import { responderErro } from "./responderErro.js";
 
 // Listar usuários
 export async function listar(req: Request, res: Response) {
@@ -27,13 +28,7 @@ export async function buscar(req: Request, res: Response) {
 
     res.json(resultado);
   } catch (erro) {
-    const erroApp = erro as Error & {
-      statusCode?: number;
-    };
-
-    res.status(erroApp.statusCode || 500).json({
-      erro: erroApp.message || "Erro ao buscar usuário.",
-    });
+    responderErro(res, erro, "Erro ao buscar usuário.");
   }
 }
 
@@ -46,13 +41,7 @@ export async function cadastrar(req: Request, res: Response) {
 
     res.status(201).json(resultado);
   } catch (erro) {
-    const erroApp = erro as Error & {
-      statusCode?: number;
-    };
-
-    res.status(erroApp.statusCode || 500).json({
-      erro: erroApp.message || "Erro ao cadastrar usuário.",
-    });
+    responderErro(res, erro, "Erro ao cadastrar usuário.");
   }
 }
 
@@ -66,13 +55,7 @@ export async function atualizar(req: Request, res: Response) {
 
     res.json(resultado);
   } catch (erro) {
-    const erroApp = erro as Error & {
-      statusCode?: number;
-    };
-
-    res.status(erroApp.statusCode || 500).json({
-      erro: erroApp.message || "Erro ao atualizar usuário.",
-    });
+    responderErro(res, erro, "Erro ao atualizar usuário.");
   }
 }
 
@@ -89,13 +72,7 @@ export async function desativar(req: Request, res: Response) {
       usuario: resultado,
     });
   } catch (erro) {
-    const erroApp = erro as Error & {
-      statusCode?: number;
-    };
-
-    res.status(erroApp.statusCode || 500).json({
-      erro: erroApp.message || "Erro ao desativar usuário.",
-    });
+    responderErro(res, erro, "Erro ao desativar usuário.");
   }
 }
 
@@ -111,12 +88,6 @@ export async function login(req: Request, res: Response) {
 
     res.json(resultado);
   } catch (erro) {
-    const erroApp = erro as Error & {
-      statusCode?: number;
-    };
-
-    res.status(erroApp.statusCode || 500).json({
-      erro: erroApp.message || "Erro ao realizar login.",
-    });
+    responderErro(res, erro, "Erro ao realizar login.");
   }
 }

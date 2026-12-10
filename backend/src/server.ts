@@ -2,6 +2,7 @@
 
 import express from "express";
 import cors from "cors";
+import type { ErrorRequestHandler } from "express";
 
 // Routers
 import medicamentoRouter from "./routers/medicamentoRouter.js";
@@ -14,22 +15,45 @@ const app = express();
 
 app.use(express.json());
 
+const origensPermitidas = new Set([
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  ...(process.env.FRONTEND_URL
+    ? [process.env.FRONTEND_URL.replace(/\/+$/, "")]
+    : []),
+]);
+
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      "http://127.0.0.1:5173",
-      ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
-    ],
+    origin: (origin, callback) => {
+      callback(null, !origin || origensPermitidas.has(origin));
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
-
 // Rotas da API
 app.use("/api/medicamentos", medicamentoRouter);
 app.use("/api/prescricoes", prescricaoRouter);
 app.use("/api/dispensacoes", dispensacaoRouter);
 app.use("/api/usuarios", usuarioRouter);
 app.use("/api/logs", logsRouter);
+
+app.use((_req, res) => {
+  res.status(404).json({ erro: "Rota não encontrada." });
+});
+
+const errorHandler: ErrorRequestHandler = (
+  erro,
+  _req,
+  res,
+  _next,
+) => {
+  console.error("Erro interno da API:", erro);
+  res.status(500).json({ erro: "Erro interno da API." });
+};
+
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 3000;
 

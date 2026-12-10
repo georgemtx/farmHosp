@@ -42,5 +42,6 @@ export interface CadastroResponse {
 }
 
 export interface LoginResponse {
+  token: string;
   usuario: Usuario;
 }

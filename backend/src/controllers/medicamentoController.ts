@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import * as service from "../services/medicamentoService.js";
 import type { RequestAutenticado } from "../middlewares/autenticacao.js";
+import { responderErro } from "./responderErro.js";
 
 export async function listar(_req: Request, res: Response) {
   try {
@@ -21,11 +22,7 @@ export async function cadastrar(req: Request, res: Response) {
     const resultado = await service.cadastrarMedicamento(req.body, usuarioId);
     res.status(201).json(resultado);
   } catch (erro) {
-    const erroApp = erro as Error & { statusCode?: number };
-
-    res.status(erroApp.statusCode || 500).json({
-      erro: erroApp.message || "Erro ao cadastrar medicamento.",
-    });
+    responderErro(res, erro, "Erro ao cadastrar medicamento.");
   }
 }
 
@@ -37,10 +34,6 @@ export async function atualizar(req: Request, res: Response) {
 
     res.json(resultado);
   } catch (erro) {
-    const erroApp = erro as Error & { statusCode?: number };
-
-    res.status(erroApp.statusCode || 500).json({
-      erro: erroApp.message || "Erro ao atualizar medicamento.",
-    });
+    responderErro(res, erro, "Erro ao atualizar medicamento.");
   }
 }

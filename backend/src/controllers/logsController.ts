@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 
 import * as service from "../services/logsService.js";
+import { responderErro } from "./responderErro.js";
 
 // Listar registros de auditoria
 export async function listar(req: Request, res: Response) {
@@ -14,12 +15,6 @@ export async function listar(req: Request, res: Response) {
 
     res.json(resultado);
   } catch (erro) {
-    const erroApp = erro as Error & {
-      statusCode?: number;
-    };
-
-    res.status(erroApp.statusCode || 500).json({
-      erro: erroApp.message || "Erro ao consultar os logs de auditoria.",
-    });
+    responderErro(res, erro, "Erro ao consultar os logs de auditoria.");
   }
 }

@@ -16,6 +16,9 @@ reais. Para o ambiente de testes, também é possível ativá-lo explicitamente 
 `VITE_USE_MOCK=true`.
 
 Sem o modo de demonstração, o app abre no login e usa a API configurada em
-`VITE_API_URL` ou a URL original do projeto. Os controles de perfil do frontend
-não substituem autorização no servidor. Use somente dados fictícios até que o
-backend valide autenticação e autorização para todos os fluxos.
+`VITE_API_URL` ou a URL original do projeto. O login recebe um JWT e a sessão
+é mantida em `sessionStorage`; o token é enviado automaticamente no cabeçalho
+`Authorization: Bearer`. Esse armazenamento reduz a persistência entre abas,
+mas continua sujeito a XSS, portanto o frontend não deve carregar scripts de
+terceiros sem revisão. Os controles de perfil do frontend não substituem a
+autorização do servidor.

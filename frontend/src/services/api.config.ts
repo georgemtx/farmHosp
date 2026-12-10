@@ -12,6 +12,18 @@ export const MOCK =
   (DEMO_AVAILABLE &&
     new URLSearchParams(window.location.search).get("demo") === "1");
 
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(
+    message: string,
+    status: number,
+  ) {
+    super(message);
+    this.status = status;
+  }
+}
+
 export async function apiFetch(
   path: string,
   options: RequestInit = {},
@@ -24,21 +36,25 @@ export async function apiFetch(
     headers.set("Content-Type", "application/json");
   }
 
-  // Identificador simples do usuário para associação dos registros de auditoria.
-  // Não é token nem mecanismo seguro de autenticação/autorização.
-  headers.delete("Authorization");
-  const usuario = authStore.obterUsuario();
-  if (usuario) {
-    headers.set("x-usuario-id", String(usuario.id));
+  const token = authStore.obterToken();
+
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
   } else {
-    headers.delete("x-usuario-id");
+    headers.delete("Authorization");
   }
 
-  return fetch(`${API_URL}${path}`, {
+  const response = await fetch(`${API_URL}${path}`, {
     ...options,
     headers,
     credentials: "omit",
   });
+
+  if (response.status === 401) {
+    authStore.limpar();
+  }
+
+  return response;
 }
 
 export async function apiJson(
@@ -49,8 +65,13 @@ export async function apiJson(
   const body = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(
-      body?.message ?? body?.erro ?? `Erro na API (${response.status}).`,
+    throw new ApiError(
+      body?.message ??
+        body?.erro ??
+        (response.status === 403
+          ? "Você não possui permissão para esta operação."
+          : `Erro na API (${response.status}).`),
+      response.status,
     );
   }
 

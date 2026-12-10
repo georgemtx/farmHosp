@@ -159,7 +159,7 @@ export function initLogin(): void {
         throw new Error("Resposta de autenticação inválida.");
       }
 
-      authStore.definirUsuario(resultado.usuario);
+      authStore.definirSessao(resultado);
       form.reset();
 
       window.location.hash = "#/dashboard";

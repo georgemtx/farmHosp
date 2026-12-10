@@ -50,7 +50,6 @@ export function initUserMenu(): void {
       await authService.logout();
       carrinho.limpar();
       carrinho.selecionarPrescricao(null);
-      authStore.limpar();
       window.location.hash = "#/login";
     } catch (e) {
       window.alert(e instanceof Error ? e.message : "Não foi possível sair.");
