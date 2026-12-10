@@ -33,7 +33,14 @@ export function prescricao(raw: unknown): PrescricaoMedica {
   const p = objeto(raw),
     m = objeto(p.medico),
     a = objeto(p.paciente);
-  const status = texto(p.status, "prescricao.status").toUpperCase();
+  const statusBruto = texto(
+    p.status,
+    "prescricao.status",
+  ).toUpperCase();
+  const status =
+    statusBruto === "PARCIAL"
+      ? "PARCIALMENTE_DISPENSADA"
+      : statusBruto;
   if (
     ![
       "PENDENTE",

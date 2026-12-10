@@ -1,104 +1,167 @@
+import { authStore } from "../store/auth.store";
+
 export const API_URL = (
   import.meta.env.VITE_API_URL ?? "https://farmahosp-backend.onrender.com/api"
 ).replace(/\/+$/, "");
+
 export const DEMO_AVAILABLE =
   import.meta.env.DEV && import.meta.env.VITE_USE_MOCK === undefined;
+
 export const MOCK =
   import.meta.env.VITE_USE_MOCK === "true" ||
-  (DEMO_AVAILABLE && new URLSearchParams(window.location.search).get("demo") === "1");
+  (DEMO_AVAILABLE &&
+    new URLSearchParams(window.location.search).get("demo") === "1");
+
 export async function apiFetch(
   path: string,
   options: RequestInit = {},
 ): Promise<Response> {
   const headers = new Headers(options.headers);
+
   headers.set("Accept", "application/json");
-  if (options.body && !headers.has("Content-Type"))
+
+  if (options.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
-  // API sem JWT: não enviar credenciais nem cabeçalho de autenticação.
+  }
+
+  // Identificador simples do usuário para associação dos registros de auditoria.
+  // Não é token nem mecanismo seguro de autenticação/autorização.
   headers.delete("Authorization");
+  const usuario = authStore.obterUsuario();
+  if (usuario) {
+    headers.set("x-usuario-id", String(usuario.id));
+  } else {
+    headers.delete("x-usuario-id");
+  }
+
   return fetch(`${API_URL}${path}`, {
     ...options,
     headers,
     credentials: "omit",
   });
 }
+
 export async function apiJson(
   path: string,
   options?: RequestInit,
 ): Promise<unknown> {
   const response = await apiFetch(path, options);
   const body = await response.json().catch(() => null);
-  if (!response.ok)
+
+  if (!response.ok) {
     throw new Error(
       body?.message ?? body?.erro ?? `Erro na API (${response.status}).`,
     );
+  }
+
   return body;
 }
-export function objeto(v: unknown): Record<string, unknown> {
-  if (!v || typeof v !== "object" || Array.isArray(v))
+
+export function objeto(valor: unknown): Record<string, unknown> {
+  if (!valor || typeof valor !== "object" || Array.isArray(valor)) {
     throw new Error("Formato de resposta incompatível com o contrato.");
-  return v as Record<string, unknown>;
+  }
+
+  return valor as Record<string, unknown>;
 }
-export function desembrulhar(v: unknown): unknown {
-  if (v && typeof v === "object" && !Array.isArray(v) && "data" in v)
-    return v.data;
-  return v;
+
+export function desembrulhar(valor: unknown): unknown {
+  if (
+    valor &&
+    typeof valor === "object" &&
+    !Array.isArray(valor) &&
+    "data" in valor
+  ) {
+    return valor.data;
+  }
+
+  return valor;
 }
-export function lista(v: unknown, chave: string): unknown[] {
-  const d = desembrulhar(v);
-  if (Array.isArray(d)) return d;
-  const a = objeto(d)[chave];
-  if (!Array.isArray(a))
+
+export function lista(valor: unknown, chave: string): unknown[] {
+  const dados = desembrulhar(valor);
+
+  if (Array.isArray(dados)) return dados;
+
+  const resultado = objeto(dados)[chave];
+
+  if (!Array.isArray(resultado)) {
     throw new Error(`Listagem ${chave} incompatível com o contrato.`);
-  return a;
+  }
+
+  return resultado;
 }
+
 export async function listarTudo(
   path: string,
   chave: string,
   signal?: AbortSignal,
 ): Promise<unknown[]> {
-  const result: unknown[] = [];
-  for (let page = 1; page <= 200; page++) {
+  const resultado: unknown[] = [];
+
+  for (let pagina = 1; pagina <= 200; pagina++) {
     const raw = await apiJson(
-      `${path}?page=${page}&limit=100`,
+      `${path}?page=${pagina}&limit=100`,
       signal ? { signal } : {},
     );
-    const rows = lista(raw, chave);
-    result.push(...rows);
-    if (Array.isArray(raw)) return result;
+
+    const linhas = lista(raw, chave);
+    resultado.push(...linhas);
+
+    if (Array.isArray(raw)) return resultado;
+
     const meta = objeto(raw).pagination;
-    if (!meta) return result;
-    const p = objeto(meta);
+    if (!meta) return resultado;
+
+    const paginacao = objeto(meta);
+
     if (
-      typeof p.totalPages !== "number" ||
-      !Number.isInteger(p.totalPages) ||
-      p.totalPages < 0 ||
-      p.page !== page
-    )
+      typeof paginacao.totalPages !== "number" ||
+      !Number.isInteger(paginacao.totalPages) ||
+      paginacao.totalPages < 0 ||
+      paginacao.page !== pagina
+    ) {
       throw new Error("Paginação incompatível.");
-    if (page >= p.totalPages) return result;
-    if (!rows.length) throw new Error("Paginação incompleta.");
+    }
+
+    if (pagina >= paginacao.totalPages) return resultado;
+    if (!linhas.length) throw new Error("Paginação incompleta.");
   }
+
   throw new Error("Limite de páginas excedido; indicadores não calculados.");
 }
-export function texto(v: unknown, campo: string): string {
-  if (typeof v !== "string" || !v.trim())
+
+export function texto(valor: unknown, campo: string): string {
+  if (typeof valor !== "string" || !valor.trim()) {
     throw new Error(`Campo incompatível: ${campo}.`);
-  return v;
+  }
+
+  return valor;
 }
-export function numero(v: unknown, campo: string): number {
+
+export function numero(valor: unknown, campo: string): number {
   if (
-    (typeof v !== "number" && typeof v !== "string") ||
-    (typeof v === "string" && !v.trim()) ||
-    !Number.isFinite(Number(v)) ||
-    Number(v) < 0
-  )
+    (typeof valor !== "number" && typeof valor !== "string") ||
+    (typeof valor === "string" && !valor.trim()) ||
+    !Number.isFinite(Number(valor)) ||
+    Number(valor) < 0
+  ) {
     throw new Error(`Campo incompatível: ${campo}.`);
-  return Number(v);
+  }
+
+  return Number(valor);
 }
-export function inteiro(v: unknown, campo: string, minimo = 0): number {
-  const n = numero(v, campo);
-  if (!Number.isInteger(n) || n < minimo)
+
+export function inteiro(
+  valor: unknown,
+  campo: string,
+  minimo = 0,
+): number {
+  const resultado = numero(valor, campo);
+
+  if (!Number.isInteger(resultado) || resultado < minimo) {
     throw new Error(`Campo incompatível: ${campo}.`);
-  return n;
+  }
+
+  return resultado;
 }

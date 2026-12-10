@@ -317,7 +317,8 @@ a { color: var(--fh-link); }
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #fff;
+  background: var(--fh-tint);
+  border: 1px solid var(--fh-border);
   padding: 2px 8px;
   border-radius: 6px;
 }

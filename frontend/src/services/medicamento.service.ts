@@ -115,6 +115,36 @@ export const medicamentoService = {
       method: "POST",
       body: JSON.stringify(dados)
     })));
+  },
+
+  async atualizar(
+    id: number,
+    dados: CriarMedicamentoDTO
+  ): Promise<MedicamentoData> {
+    if (USE_MOCK) {
+      const indice = medicamentos.findIndex(m => m.id === id);
+
+      if (indice < 0) {
+        throw new Error("Medicamento não encontrado.");
+      }
+
+      const atualizado = new Medicamento({
+        ...medicamentos[indice],
+        ...dados,
+        status: "DISPONIVEL"
+      }).toJSON();
+
+      medicamentos[indice] = atualizado;
+      return atualizado;
+    }
+
+    return medicamento(desembrulhar(await request<unknown>(
+      `/medicamentos/${id}`,
+      {
+        method: "PUT",
+        body: JSON.stringify(dados)
+      }
+    )));
   }
 };
 

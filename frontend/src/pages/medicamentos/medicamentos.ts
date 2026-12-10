@@ -224,17 +224,27 @@ function renderRows(
         <!-- Ação -->
         <td class="text-center">
 
-          <button
-            type="button"
-            class="btn-adicionar"
-            data-id="${m.id}"
-            title="${tituloBotao}"
-            aria-label="${tituloBotao}"
-            ${bloqueado ? "disabled" : ""}>
+          <div class="d-flex justify-content-center gap-2">
+            <button
+              type="button"
+              class="btn-adicionar"
+              data-id="${m.id}"
+              title="${tituloBotao}"
+              aria-label="${tituloBotao}"
+              ${bloqueado ? "disabled" : ""}>
 
-            <i class="bi bi-plus-lg"></i>
+              <i class="bi bi-plus-lg"></i>
 
-          </button>
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              data-edit="${m.id}"
+              title="Editar medicamento"
+              aria-label="Editar ${escapeHtml(m.nome)}">
+              <i class="bi bi-pencil"></i>
+            </button>
+          </div>
 
         </td>
 
@@ -293,6 +303,7 @@ export function renderMedicamentos(): string {
           <button
             type="button"
             class="btn btn-fh btn-cadastrar"
+            id="abrir-cadastro"
             data-bs-toggle="modal"
             data-bs-target="#cadastroModal">
 
@@ -419,10 +430,10 @@ export function renderMedicamentos(): string {
           <select
             id="status-filter"
             class="form-select filtro-lote"
-            aria-label="Filtrar por status">
+            aria-label="Status">
 
             <option value="">
-              Todos os status
+              Todos
             </option>
 
             ${
@@ -609,6 +620,7 @@ export function renderMedicamentos(): string {
                 name="nome"
                 type="text"
                 placeholder="Ex.: Paracetamol"
+                maxlength="80"
                 required>
 
             </div>
@@ -629,7 +641,9 @@ export function renderMedicamentos(): string {
                 class="form-control"
                 name="lote"
                 type="text"
-                placeholder="Ex.: L2026-A"
+                placeholder="Ex.: LOT000"
+                maxlength="20"
+                pattern="^LOT\d{3}$"
                 required>
 
             </div>
@@ -650,6 +664,7 @@ export function renderMedicamentos(): string {
                 class="form-control"
                 name="validade"
                 type="date"
+                max="2050-12-31"
                 required>
 
             </div>
@@ -670,7 +685,7 @@ export function renderMedicamentos(): string {
                 class="form-control"
                 name="preco"
                 type="number"
-                min="0"
+                min="0.01"
                 step="0.01"
                 placeholder="0,00"
                 required>
@@ -716,6 +731,7 @@ export function renderMedicamentos(): string {
 
             <button
               type="submit"
+              id="cadastro-submit"
               class="btn btn-fh">
 
               <i class="bi bi-check-lg me-1"></i>
@@ -754,6 +770,8 @@ export function initMedicamentos(): void {
 
   let cadastrando = false;
 
+  let editandoId: number | null = null;
+
   /* Elementos do DOM */
 
   const search =
@@ -774,6 +792,46 @@ export function initMedicamentos(): void {
   const form =
     document.querySelector<HTMLFormElement>(
       "#cadastro-form"
+    );
+
+  const abrirCadastro =
+    document.querySelector<HTMLButtonElement>(
+      "#abrir-cadastro"
+    );
+
+  const modalTitle =
+    document.querySelector<HTMLElement>(
+      "#tituloCadastro"
+    );
+
+  const modalSubmit =
+    form?.querySelector<HTMLButtonElement>(
+      "#cadastro-submit"
+    );
+
+  const nomeInput =
+    form?.querySelector<HTMLInputElement>(
+      "#cadastro-nome"
+    );
+
+  const loteInput =
+    form?.querySelector<HTMLInputElement>(
+      "#cadastro-lote"
+    );
+
+  const validadeInput =
+    form?.querySelector<HTMLInputElement>(
+      "#cadastro-validade"
+    );
+
+  const precoInput =
+    form?.querySelector<HTMLInputElement>(
+      "#cadastro-preco"
+    );
+
+  const estoqueInput =
+    form?.querySelector<HTMLInputElement>(
+      "#cadastro-estoque"
     );
 
   const prev =
@@ -828,6 +886,14 @@ export function initMedicamentos(): void {
     !status ||
     !lote ||
     !form ||
+    !abrirCadastro ||
+    !modalTitle ||
+    !modalSubmit ||
+    !nomeInput ||
+    !loteInput ||
+    !validadeInput ||
+    !precoInput ||
+    !estoqueInput ||
     !prev ||
     !next ||
     !tbody ||
@@ -856,6 +922,14 @@ export function initMedicamentos(): void {
     status,
     lote,
     form,
+    abrirCadastro,
+    modalTitle,
+    modalSubmit,
+    nomeInput,
+    loteInput,
+    validadeInput,
+    precoInput,
+    estoqueInput,
     prev,
     next,
     tbody,
@@ -866,6 +940,77 @@ export function initMedicamentos(): void {
     totalVencidos,
     contadorCarrinho
   };
+
+  function limparFeedbackModal(): void {
+    const feedbackModal =
+      elementos.form.querySelector<HTMLElement>(
+        "#form-feedback"
+      );
+
+    if (feedbackModal) {
+      feedbackModal.innerHTML = "";
+    }
+  }
+
+  function resetarModal(): void {
+    editandoId = null;
+    elementos.form.reset();
+    elementos.modalTitle.textContent =
+      "Cadastrar medicamento";
+    elementos.modalSubmit.innerHTML = `
+      <i class="bi bi-check-lg me-1"></i>
+      Cadastrar medicamento
+    `;
+    elementos.loteInput.pattern = "^LOT\\d{3}$";
+    elementos.loteInput.setCustomValidity("");
+    delete elementos.loteInput.dataset.loteOriginal;
+    limparFeedbackModal();
+  }
+
+  function validarLote(): void {
+    if (editandoId === null) {
+      elementos.loteInput.setCustomValidity("");
+      return;
+    }
+
+    const original =
+      elementos.loteInput.dataset.loteOriginal ?? "";
+
+    if (
+      elementos.loteInput.value === original ||
+      /^LOT\d{3}$/.test(elementos.loteInput.value)
+    ) {
+      elementos.loteInput.setCustomValidity("");
+    } else {
+      elementos.loteInput.setCustomValidity(
+        "Use o padrão LOT000 ao alterar o lote."
+      );
+    }
+  }
+
+  function abrirEdicao(medicamento: Medicamento): void {
+    editandoId = medicamento.id;
+    elementos.form.reset();
+    elementos.nomeInput.value = medicamento.nome;
+    elementos.loteInput.value = medicamento.lote;
+    elementos.loteInput.dataset.loteOriginal = medicamento.lote;
+    elementos.loteInput.pattern =
+      /^LOT\d{3}$/.test(medicamento.lote)
+        ? "^LOT\\d{3}$"
+        : "";
+    elementos.validadeInput.value =
+      medicamento.validade.slice(0, 10);
+    elementos.precoInput.value = String(medicamento.preco);
+    elementos.estoqueInput.value = String(medicamento.estoque);
+    elementos.loteInput.setCustomValidity("");
+    elementos.modalTitle.textContent = "Editar medicamento";
+    elementos.modalSubmit.innerHTML = `
+      <i class="bi bi-check-lg me-1"></i>
+      Salvar alterações
+    `;
+    limparFeedbackModal();
+    Modal.getOrCreateInstance(elementos.modalElement).show();
+  }
 
   /* ================================================
      VERIFICAR SE A PÁGINA ESTÁ ATIVA
@@ -1108,9 +1253,39 @@ export function initMedicamentos(): void {
      EVENTO: ADICIONAR AO CARRINHO
   ================================================ */
 
+  elementos.loteInput.addEventListener("input", validarLote);
+
+  elementos.abrirCadastro.addEventListener(
+    "click",
+    resetarModal
+  );
+
+  elementos.modalElement.addEventListener(
+    "hidden.bs.modal",
+    resetarModal
+  );
+
   elementos.tbody.addEventListener("click", event => {
 
     if (!(event.target instanceof Element)) return;
+
+    const editar =
+      event.target.closest<HTMLButtonElement>(
+        "[data-edit]"
+      );
+
+    if (editar) {
+      const id = Number(editar.dataset.edit);
+      const medicamento = medicamentosAtuais.find(
+        item => item.id === id
+      );
+
+      if (medicamento) {
+        abrirEdicao(medicamento);
+      }
+
+      return;
+    }
 
     const botao =
       event.target.closest<HTMLButtonElement>(
@@ -1280,6 +1455,8 @@ export function initMedicamentos(): void {
 
       if (cadastrando) return;
 
+      validarLote();
+
       if (!elementos.form.reportValidity()) return;
 
       const formFeedback =
@@ -1317,10 +1494,13 @@ export function initMedicamentos(): void {
 
       if (
         !dados.nome ||
+        dados.nome.length > 80 ||
         !dados.lote ||
+        dados.lote.length > 20 ||
         !dados.validade ||
+        dados.validade > "2050-12-31" ||
         !Number.isFinite(dados.preco) ||
-        dados.preco < 0 ||
+        dados.preco < 0.01 ||
         !Number.isInteger(dados.estoque) ||
         dados.estoque < 0
       ) {
@@ -1335,12 +1515,8 @@ export function initMedicamentos(): void {
 
       }
 
-      const submit =
-        elementos.form.querySelector<HTMLButtonElement>(
-          'button[type="submit"]'
-        );
-
-      if (!submit) return;
+      const submit = elementos.modalSubmit;
+      const editando = editandoId;
 
       cadastrando = true;
 
@@ -1351,14 +1527,16 @@ export function initMedicamentos(): void {
           class="spinner-border spinner-border-sm me-2">
         </span>
 
-        Cadastrando...
+        ${editando === null ? "Cadastrando..." : "Atualizando..."}
       `;
 
       try {
 
-        /* Enviar cadastro ao service */
-
-        await medicamentoService.cadastrar(dados);
+        if (editando === null) {
+          await medicamentoService.cadastrar(dados);
+        } else {
+          await medicamentoService.atualizar(editando, dados);
+        }
 
         if (!paginaAtiva()) return;
 
@@ -1368,21 +1546,15 @@ export function initMedicamentos(): void {
           elementos.modalElement
         ).hide();
 
-        /* Limpar formulário */
-
-        elementos.form.reset();
-
-        if (formFeedback) {
-
-          formFeedback.innerHTML = "";
-
-        }
+        resetarModal();
 
         /* Feedback de sucesso */
 
         feedback(
           "#feedback",
-          "Medicamento cadastrado com sucesso!",
+          editando === null
+            ? "Medicamento cadastrado com sucesso!"
+            : "Medicamento atualizado com sucesso!",
           "success"
         );
 
@@ -1417,7 +1589,9 @@ export function initMedicamentos(): void {
 
           feedback(
             "#feedback",
-            "Medicamento cadastrado, mas não foi possível atualizar todos os indicadores.",
+            editando === null
+              ? "Medicamento cadastrado, mas não foi possível atualizar todos os indicadores."
+              : "Medicamento atualizado, mas não foi possível atualizar todos os indicadores.",
             "warning"
           );
 
@@ -1432,7 +1606,9 @@ export function initMedicamentos(): void {
 
           error instanceof Error
             ? error.message
-            : "Erro ao cadastrar medicamento.",
+            : editando === null
+              ? "Erro ao cadastrar medicamento."
+              : "Erro ao atualizar medicamento.",
 
           "danger"
         );
@@ -1443,11 +1619,15 @@ export function initMedicamentos(): void {
 
         submit.disabled = false;
 
-        submit.innerHTML = `
-          <i class="bi bi-check-lg me-1"></i>
-
-          Cadastrar medicamento
-        `;
+        submit.innerHTML = editandoId === null
+          ? `
+            <i class="bi bi-check-lg me-1"></i>
+            Cadastrar medicamento
+          `
+          : `
+            <i class="bi bi-check-lg me-1"></i>
+            Salvar alterações
+          `;
 
       }
 
