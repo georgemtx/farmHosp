@@ -186,7 +186,20 @@ export async function initDispensacao(): Promise<void> {
       carrinho.definirEnvio(true);
       render();
       marcarResultadoIncerto(true);
-      const r = await dispensacaoService.finalizar(payload, chaveEnvio);
+      let r: Awaited<
+        ReturnType<typeof dispensacaoService.finalizar>
+      >;
+      try {
+        r = await dispensacaoService.finalizar(payload, chaveEnvio);
+      } catch (e) {
+        const erroDefinitivo =
+          e instanceof DispensacaoError &&
+          e.status !== 500;
+
+        if (erroDefinitivo) throw e;
+
+        r = await dispensacaoService.finalizar(payload, chaveEnvio);
+      }
       marcarResultadoIncerto(false);
       carrinho.definirEnvio(false);
       carrinho.limpar();

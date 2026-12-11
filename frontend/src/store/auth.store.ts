@@ -1,5 +1,5 @@
 import type { Usuario } from "../types/auth.types";
-
+//ACESSO
 const CHAVE_SESSAO = "farmahosp:auth";
 
 function usuarioValido(valor: unknown): valor is Usuario {
@@ -30,10 +30,7 @@ function tokenValido(token: unknown): token is string {
       atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "=")),
     ) as { exp?: unknown };
 
-    return (
-      typeof payload.exp === "number" &&
-      payload.exp * 1000 > Date.now()
-    );
+    return typeof payload.exp === "number" && payload.exp * 1000 > Date.now();
   } catch {
     return false;
   }
@@ -60,10 +57,7 @@ function lerSessao(): { usuario: Usuario; token: string } | null {
 function persistir(sessao: { usuario: Usuario; token: string } | null): void {
   try {
     if (sessao) {
-      sessionStorage.setItem(
-        CHAVE_SESSAO,
-        JSON.stringify(sessao),
-      );
+      sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify(sessao));
     } else {
       sessionStorage.removeItem(CHAVE_SESSAO);
     }
