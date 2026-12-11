@@ -2,17 +2,17 @@ openapi: 3.0.0
 info:
   title: api-docs
   version: 1.0.0
-  description: Coleção de consumo da API FarmaHosp. Base URL configurada pelo Environment. Esta documentação foi montada a partir do código-fonte enviado em 09/12/2026; não foi possível validar a API hospedada por indisponibilidade de resolução de DNS no ambiente de execução. Confira os contratos com respostas reais antes de publicar como documentação definitiva. Não use dados reais de pacientes em testes.
+  description: 'Coleção gerada a partir do backend enviado (Node.js, Express e TypeScript). Base URL padrão: produção Render. Para testar localmente, altere baseUrl para http://localhost:3000. Fluxo sugerido: Login → copiar token automaticamente → consultar prescrições → realizar dispensação. Rotas protegidas usam Authorization: Bearer {{token}}. Não utilize dados reais de pacientes.'
 servers:
-  - url: "https://farmahosp-backend.onrender.com"
+  - url: 'https://farmahosp-backend.onrender.com'
 paths:
   /api/usuarios/login:
     post:
-      summary: Realizar login
+      summary: Login
       responses: {}
       tags:
         - Autenticação
-      description: "Autentica por e-mail ou matrícula e senha. Resposta de sucesso: objeto com a propriedade usuario. Erros de validação/credenciais são retornados em JSON na propriedade erro."
+      description: Autentica por e-mail ou matrícula e senha. O script salva automaticamente o token JWT e o ID do usuário nas variáveis da coleção.
       requestBody:
         content:
           application/json:
@@ -21,32 +21,18 @@ paths:
               properties:
                 usuario:
                   type: string
-                  format: email
                 senha:
                   type: string
             example:
-              usuario: leonardo@farmahosp.local
-              senha: asdf1234
+              usuario: SEU_EMAIL_OU_MATRICULA
+              senha: SUA_SENHA
   /api/usuarios:
-    get:
-      summary: Listar usuários
-      responses: {}
-      tags:
-        - Usuários
-      description: Retorna usuários ordenados por nome. A listagem não inclui senha_hash.
     post:
       summary: Cadastrar usuário
-      parameters:
-        - name: x-usuario-id
-          in: header
-          description: Opcional; identifica o usuário responsável para auditoria.
-          schema:
-            type: string
-          example: "{{usuarioId}}"
       responses: {}
       tags:
         - Usuários
-      description: "Campos obrigatórios: nome, email, matricula, unidade, perfil e senha. Senha deve possuir pelo menos 8 caracteres. Unidades aceitas: CENTRAL, UTI, CENTRO_CIRURGICO, ONCOLOGIA. Perfis: FARMACEUTICO, ENFERMEIRO, TECNICO_ENFERMAGEM, MEDICO, ADMIN, ADMINISTRADOR."
+      description: 'Cadastro público (não exige token). Perfis ADMIN/ADMINISTRADOR não podem ser criados por esta rota. Unidades: CENTRAL, UTI, CENTRO_CIRURGICO, ONCOLOGIA. Perfis: FARMACEUTICO, ENFERMEIRO, TECNICO_ENFERMAGEM, MEDICO.'
       requestBody:
         content:
           application/json:
@@ -67,25 +53,25 @@ paths:
                 senha:
                   type: string
             example:
-              nome: Leonardo Castro
-              email: leonardo.teste@exemplo.com
-              matricula: FARM-TESTE-001
+              nome: Usuário de Teste
+              email: usuario.teste@exemplo.com
+              matricula: TESTE-001
               unidade: CENTRAL
               perfil: FARMACEUTICO
               senha: Senha123
-  "/api/usuarios/{usuarioId}":
     get:
-      summary: Buscar usuário por ID
-      parameters:
-        - name: usuarioid
-          in: query
-          schema:
-            type: integer
-          example: 1
+      summary: Listar usuários
       responses: {}
       tags:
         - Usuários
-      description: Busca um usuário pelo identificador numérico. Retorna 400 para ID inválido e 404 quando não encontrado.
+      description: Requer perfil ADMIN ou ADMINISTRADOR. A resposta não expõe senha_hash.
+  '/api/usuarios/{usuarioId}':
+    get:
+      summary: Buscar usuário por ID
+      responses: {}
+      tags:
+        - Usuários
+      description: Requer perfil ADMIN ou ADMINISTRADOR.
     parameters:
       - name: usuarioId
         in: path
@@ -95,17 +81,10 @@ paths:
         example: 1
     put:
       summary: Atualizar usuário
-      parameters:
-        - name: x-usuario-id
-          in: header
-          description: Opcional; identifica o usuário responsável para auditoria.
-          schema:
-            type: string
-          example: "{{usuarioId}}"
       responses: {}
       tags:
         - Usuários
-      description: "Atualiza nome, email, matricula, unidade e perfil. Não enviar senha neste endpoint."
+      description: Requer perfil ADMIN ou ADMINISTRADOR. Envie os campos que deseja atualizar; não envie senha.
       requestBody:
         content:
           application/json:
@@ -124,25 +103,24 @@ paths:
                 perfil:
                   type: string
             example:
-              nome: Leonardo Castro
-              email: leonardo.teste@exemplo.com
-              matricula: FARM-TESTE-001
+              nome: Usuário Atualizado
+              email: usuario.teste@exemplo.com
+              matricula: TESTE-001
               unidade: CENTRAL
               perfil: FARMACEUTICO
-  "/api/usuarios/{usuarioId}/desativar":
+  '/api/usuarios/{usuarioId}/desativar':
     patch:
       summary: Desativar usuário
-      parameters:
-        - name: x-usuario-id
-          in: header
-          description: Opcional; identifica o usuário responsável para auditoria.
-          schema:
-            type: string
-          example: "{{usuarioId}}"
       responses: {}
       tags:
         - Usuários
-      description: Desativa o usuário indicado. A resposta contém mensagem e objeto usuario.
+      description: Requer perfil ADMIN ou ADMINISTRADOR. Desativar impede novos logins.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+            example: {}
     parameters:
       - name: usuarioId
         in: path
@@ -156,13 +134,13 @@ paths:
       responses: {}
       tags:
         - Medicamentos
-      description: Retorna todos os medicamentos ordenados pelo nome.
+      description: Lista medicamentos em ordem alfabética. Requer autenticação.
     post:
       summary: Cadastrar medicamento
       responses: {}
       tags:
         - Medicamentos
-      description: "Campos obrigatórios: nome (string), lote (string), validade (string/data), preco (number >= 0), estoque (inteiro >= 0). No snapshot do backend enviado, este endpoint apresenta incompatibilidade entre controller e roteador: o controller exige req.usuario, mas o roteador não executa autenticar. Espera-se 401 até essa integração ser corrigida."
+      description: 'Requer autenticação. Campos obrigatórios: nome (até 80 caracteres), lote (padrão LOT000, por exemplo LOT001), validade (AAAA-MM-DD, até 2050-12-31), preco (número maior ou igual a 0,01) e estoque (inteiro não negativo).'
       requestBody:
         content:
           application/json:
@@ -182,37 +160,74 @@ paths:
                   type: integer
             example:
               nome: Paracetamol
-              lote: PAR-001
-              validade: "2028-05-20"
+              lote: LOT001
+              validade: '2028-05-20'
               preco: 8.5
               estoque: 50
+  '/api/medicamentos/{medicamentoId}':
+    put:
+      summary: Atualizar medicamento
+      responses: {}
+      tags:
+        - Medicamentos
+      description: Requer autenticação. Envie todos os campos do medicamento; o lote deve seguir LOT000 quando alterado.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome:
+                  type: string
+                lote:
+                  type: string
+                validade:
+                  type: string
+                  format: date
+                preco:
+                  type: integer
+                estoque:
+                  type: integer
+            example:
+              nome: Paracetamol 500mg
+              lote: LOT001
+              validade: '2028-05-20'
+              preco: 9
+              estoque: 45
+    parameters:
+      - name: medicamentoId
+        in: path
+        required: true
+        schema:
+          type: integer
+        example: 1
   /api/prescricoes:
     get:
-      summary: Listar prescrições pendentes/parciais
+      summary: Listar prescrições
       responses: {}
       tags:
         - Prescrições
-      description: "Retorna somente prescrições com status pendente ou parcial, ordenadas por criado_em. Cada prescrição inclui a propriedade medicamentos."
+      description: 'Requer autenticação. Retorna prescrições com status pendente, parcial, dispensada ou cancelada. Cada item de medicamentos contém id (item_prescricao_id), quantidade prescrita, quantidade dispensada e lotes.'
   /api/dispensacoes:
     get:
       summary: Listar dispensações
       responses: {}
       tags:
         - Dispensações
-      description: "Retorna histórico com id, prescricao_id, leito, valor_total, criado_em e total_itens."
+      description: Requer autenticação. Retorna o histórico de dispensações.
     post:
       summary: Realizar dispensação
       parameters:
-        - name: x-usuario-id
+        - name: Idempotency-Key
           in: header
-          description: Opcional; identifica o usuário responsável para auditoria.
+          description: Obrigatório. Use uma chave diferente para cada nova operação; reutilizar a mesma chave retorna a dispensação já registrada.
           schema:
             type: string
-          example: "{{usuarioId}}"
+          example: '{{idempotencyKey}}'
       responses: {}
       tags:
         - Dispensações
-      description: Informe prescricao_id e uma lista medicamentos. Cada item deve usar o item_prescricao_id retornado em GET /api/prescricoes (não o medicamento_id) e uma quantidade inteira positiva. Não repetir item_prescricao_id. A quantidade não pode exceder o restante prescrito nem o estoque disponível; medicamentos vencidos não podem ser dispensados. x-usuario-id é opcional e identifica o responsável para auditoria.
+      description: 'Requer autenticação e o cabeçalho Idempotency-Key (obrigatório, único por operação, até 64 caracteres). Use prescricao_id e medicamentos[].item_prescricao_id obtido em GET /api/prescricoes (não use medicamento_id). Quantidade deve ser inteira positiva, não pode ultrapassar o saldo prescrito nem o estoque. O serviço valida paciente/leito vinculados à prescrição, validade do medicamento e atualiza estoque/status dentro de transação.'
       requestBody:
         content:
           application/json:
@@ -234,17 +249,25 @@ paths:
               prescricao_id: 1
               medicamentos:
                 - item_prescricao_id: 1
-                  quantidade: 2
+                  quantidade: 1
   /api/logs:
     get:
       summary: Listar logs de auditoria
       parameters:
         - name: limite
           in: query
+          description: Quantidade máxima de registros retornados.
           schema:
             type: integer
           example: 100
       responses: {}
       tags:
         - Auditoria
-      description: "Retorna registros de auditoria em ordem decrescente. Query param limite é opcional, padrão 100, permitido de 1 a 500."
+      description: Requer autenticação e perfil ADMIN ou ADMINISTRADOR. limite opcional entre 1 e 500; padrão 100.
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+security:
+  - BearerAuth: []
