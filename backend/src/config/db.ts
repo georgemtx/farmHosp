@@ -1,10 +1,14 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import { Pool } from "pg";
+
+dotenv.config({ path: "../.env.local" });
 
 const connectionString = process.env.DATABASE_URL;
 
 if (!connectionString) {
-  throw new Error("DATABASE_URL não definida. Configure o arquivo .env do backend.");
+  throw new Error("DATABASE_URL não definida.");
 }
 
-export const pool = new Pool({ connectionString });
+export const pool = new Pool({
+  connectionString,
+});

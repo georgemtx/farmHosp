@@ -1,0 +1,360 @@
+.historico-page {
+  max-width: var(--fh-width);
+  padding: 32px var(--fh-gutter);
+  min-height: 75vh;
+  color: var(--fh-text);
+}
+
+/* =========================
+   CABEÇALHO
+========================= */
+
+.historico-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.historico-header h1 {
+  margin-bottom: 6px;
+}
+
+/* =========================
+   INDICADORES
+========================= */
+
+.historico-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+  min-height: 120px;
+  height: 100%;
+
+  background: var(--fh-surface);
+  border: 1px solid var(--fh-border);
+  border-radius: 14px;
+}
+
+.historico-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+
+  border-radius: 12px;
+
+  background: var(--fh-tint);
+  color: var(--fh-link);
+
+  font-size: 1.5rem;
+}
+
+.historico-stat-label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--fh-muted);
+  margin-bottom: 5px;
+}
+
+.historico-stat-card h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--fh-text);
+  overflow-wrap: anywhere;
+}
+
+/* =========================
+   CARD PRINCIPAL
+========================= */
+
+.historico-card {
+  background: var(--fh-surface);
+  border: 1px solid var(--fh-border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.historico-filtros {
+  padding: 24px;
+  border-bottom: 1px solid var(--fh-border);
+}
+
+.historico-filtros .form-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--fh-muted);
+}
+
+.historico-filtros .form-control,
+.historico-filtros .input-group-text {
+  min-height: 42px;
+}
+
+.historico-filtros .btn {
+  min-height: 42px;
+}
+
+/* =========================
+   TABELA
+========================= */
+
+.historico-table {
+  --bs-table-bg: var(--fh-surface);
+  --bs-table-color: var(--fh-text);
+  --bs-table-border-color: var(--fh-border);
+
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.historico-table thead th {
+  background: var(--fh-background);
+  color: var(--fh-muted);
+
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  padding: 16px;
+  border-bottom: 1px solid var(--fh-border);
+}
+
+.historico-table tbody td {
+  padding: 18px 16px;
+  font-size: 0.875rem;
+  vertical-align: middle;
+}
+
+.historico-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.historico-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--fh-link) 4%, transparent);
+}
+
+.historico-money {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================
+   STATUS E LEITO
+========================= */
+
+.historico-leito {
+  display: inline-block;
+
+  padding: 5px 10px;
+
+  border: 1px solid var(--fh-border);
+  border-radius: 6px;
+
+  background: var(--fh-background);
+  font-weight: 500;
+}
+
+.historico-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 6px 10px;
+  border-radius: 20px;
+
+  background: rgba(8, 127, 114, 0.12);
+  color: var(--fh-success);
+
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* =========================
+   PAGINAÇÃO
+========================= */
+
+.historico-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+  padding: 18px 24px;
+
+  border-top: 1px solid var(--fh-border);
+}
+
+.historico-page-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 32px;
+  height: 32px;
+
+  border-radius: 6px;
+
+  background: var(--fh-primary);
+  color: #ffffff;
+
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* =========================
+   ESTADO VAZIO
+========================= */
+
+.historico-empty {
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--fh-muted);
+}
+
+.historico-empty > i {
+  display: block;
+  font-size: 3rem;
+  margin-bottom: 18px;
+}
+
+.historico-empty h5 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--fh-text);
+}
+
+.historico-empty p {
+  font-size: 0.875rem;
+  margin-bottom: 0;
+}
+
+/* =========================
+   MODAL
+========================= */
+
+#historicoModal .modal-content {
+  background: var(--fh-surface);
+  color: var(--fh-text);
+  border-color: var(--fh-border);
+}
+
+#historicoModal .modal-header,
+#historicoModal .modal-footer {
+  border-color: var(--fh-border);
+}
+
+#historicoModal .table {
+  --bs-table-bg: var(--fh-surface);
+  --bs-table-color: var(--fh-text);
+  --bs-table-border-color: var(--fh-border);
+}
+
+.historico-detail-card {
+  padding: 20px;
+  height: 100%;
+
+  border: 1px solid var(--fh-border);
+  border-radius: 10px;
+
+  background: var(--fh-background);
+}
+
+.historico-detail-card h6 {
+  font-size: 0.9rem;
+  color: var(--fh-success);
+  margin-bottom: 12px;
+}
+
+.historico-detail-card strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.historico-detail-card p {
+  font-size: 0.85rem;
+  color: var(--fh-muted);
+}
+
+.historico-detail-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+  padding: 20px;
+
+  background: var(--fh-background);
+  border: 1px solid var(--fh-border);
+  border-radius: 10px;
+}
+
+.historico-detail-total h4 {
+  font-weight: 700;
+  color: var(--fh-success);
+}
+
+/* =========================
+   DARK MODE
+========================= */
+
+[data-bs-theme="dark"] .historico-stat-icon,
+[data-bs-theme="dark"] .historico-status {
+  background: rgba(45, 212, 191, 0.12);
+}
+
+[data-bs-theme="dark"] .historico-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--fh-link) 4%, transparent);
+}
+
+/* =========================
+   RESPONSIVIDADE
+========================= */
+
+@media (max-width: 991.98px) {
+  .historico-page {
+    padding: 24px;
+  }
+
+  .historico-stat-card {
+    padding: 18px;
+  }
+
+  .historico-stat-card h2 {
+    font-size: 1.35rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .historico-page {
+    padding: 20px 16px;
+  }
+
+  .historico-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .historico-header h1 {
+    font-size: 1.45rem;
+  }
+
+  .historico-filtros {
+    padding: 16px;
+  }
+
+  .historico-pagination {
+    padding: 16px;
+    flex-direction: column;
+  }
+
+  .historico-detail-total {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

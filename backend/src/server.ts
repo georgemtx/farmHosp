@@ -1,23 +1,62 @@
-import app from "./app.js";
-import { pool } from "./config/db.js";
+// Conecta os roteadores.
 
-const port = Number(process.env.PORT ?? 3000);
+import express from "express";
+import cors from "cors";
+import type { ErrorRequestHandler } from "express";
 
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error("PORT deve ser um número entre 1 e 65535.");
-}
+// Routers
+import medicamentoRouter from "./routers/medicamentoRouter.js";
+import prescricaoRouter from "./routers/prescricaoRouter.js";
+import dispensacaoRouter from "./routers/dispensacaoRouter.js";
+import usuarioRouter from "./routers/usuarioRouter.js";
+import logsRouter from "./routers/logsRouter.js";
 
-async function startServer(): Promise<void> {
-  await pool.query("SELECT 1");
-  console.log("Conexão com PostgreSQL estabelecida.");
+const app = express();
 
-  app.listen(port, () => {
-    console.log(`API FarmaHosp disponível em http://localhost:${port}`);
-  });
-}
+app.use(express.json());
 
-startServer().catch(async (error: unknown) => {
-  console.error("Não foi possível iniciar a API ou conectar ao PostgreSQL.", error);
-  await pool.end();
-  process.exitCode = 1;
+const origensPermitidas = new Set([
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  ...(process.env.FRONTEND_URL
+    ? [process.env.FRONTEND_URL.replace(/\/+$/, "")]
+    : []),
+]);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      callback(null, !origin || origensPermitidas.has(origin));
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
+  }),
+);
+// Rotas da API
+app.use("/api/medicamentos", medicamentoRouter);
+app.use("/api/prescricoes", prescricaoRouter);
+app.use("/api/dispensacoes", dispensacaoRouter);
+app.use("/api/usuarios", usuarioRouter);
+app.use("/api/logs", logsRouter);
+
+app.use((_req, res) => {
+  res.status(404).json({ erro: "Rota não encontrada." });
+});
+
+const errorHandler: ErrorRequestHandler = (
+  erro,
+  _req,
+  res,
+  _next,
+) => {
+  console.error("Erro interno da API:", erro);
+  res.status(500).json({ erro: "Erro interno da API." });
+};
+
+app.use(errorHandler);
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(Number(PORT), "0.0.0.0", () => {
+  console.log(`API FarmaHosp rodando na porta ${PORT}`);
 });

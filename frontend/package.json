@@ -1,21 +1,24 @@
 {
-  "name": "frontend",
+  "name": "farmahosp",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
-  },
-  "devDependencies": {
-    "@vitejs/devtools": "^0.8.3",
-    "@vitejs/devtools-rolldown": "^0.8.3",
-    "@vitejs/devtools-vite": "^0.8.3",
-    "typescript": "~7.0.2",
-    "vite": "^8.4.0"
+    "preview": "vite preview",
+    "format": "oxfmt"
   },
   "dependencies": {
-    "bootstrap": "^5.3.9"
+    "bootstrap": "5.3",
+    "bootstrap-icons": "^1.13.2",
+    "chart.js": "^4.6.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/bootstrap": "^5.2.11",
+    "oxfmt": "^0.76.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
   }
 }

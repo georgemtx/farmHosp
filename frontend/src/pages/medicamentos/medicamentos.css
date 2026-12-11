@@ -1,0 +1,460 @@
+
+.metric-success {
+  color: var(--fh-success);
+}
+
+.metric-warning {
+  color: var(--fh-warning);
+}
+
+.metric-danger {
+  color: var(--fh-danger);
+}
+
+.table {
+  --bs-table-bg: var(--fh-surface);
+  --bs-table-color: var(--fh-text);
+  --bs-table-border-color: var(--fh-border);
+}
+
+.table thead th {
+  color: var(--fh-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 14px 8px;
+  font-size: 0.9rem;
+}
+
+.status {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-disponivel {
+  color: #087f72;
+  background: #e4f3ee;
+}
+
+.status-estoque-baixo {
+  color: #946200;
+  background: #fff3dc;
+}
+
+.status-sem-estoque,
+.status-vencido {
+  color: #b42318;
+  background: #fcebec;
+}
+
+[data-bs-theme="dark"] .status-disponivel {
+  color: #5eead4;
+  background: #123f3c;
+}
+
+[data-bs-theme="dark"] .status-estoque-baixo {
+  color: #fbbf24;
+  background: #453719;
+}
+
+[data-bs-theme="dark"] .status-sem-estoque,
+[data-bs-theme="dark"] .status-vencido {
+  color: #fca5a5;
+  background: #49272c;
+}
+
+.modal-content {
+  background: var(--fh-surface);
+  border-color: var(--fh-border);
+  border-radius: 12px;
+}
+
+@media (max-width: 576px) {
+  .table {
+    min-width: 650px;
+  }
+
+  .institutional-logos img {
+    max-width: 85px;
+    height: 28px;
+  }
+}
+
+
+/* ========================================
+   CATÁLOGO DE MEDICAMENTOS
+======================================== */
+
+.catalogo-page {
+  max-width: var(--fh-width);
+  width: 100%;
+  padding: 32px var(--fh-gutter);
+  margin: 0 auto;
+}
+
+/* ========================================
+   CABEÇALHO
+======================================== */
+
+.catalogo-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.catalogo-header h1 {
+  margin: 0 0 4px;
+}
+
+.catalogo-header p {
+  color: var(--fh-muted);
+  font-size: 1rem;
+  margin: 0;
+}
+
+.btn-cadastrar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 160px;
+  min-height: 44px;
+  border-radius: 8px;
+  font-weight: 500;
+  padding: 10px 24px;
+}
+
+/* ========================================
+   CARDS DE INDICADORES
+======================================== */
+
+.indicador-card {
+  background: var(--fh-surface);
+  border: 1px solid var(--fh-border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  min-height: 110px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+}
+
+.indicador-card span {
+  color: var(--fh-text);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.indicador-card strong {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.metric-success {
+  color: var(--fh-success);
+}
+
+.metric-warning {
+  color: var(--fh-warning);
+}
+
+.metric-danger {
+  color: var(--fh-danger);
+}
+
+/* ========================================
+   CONTAINER DO CATÁLOGO
+======================================== */
+
+.catalogo-card {
+  background: var(--fh-surface);
+  border: 1px solid var(--fh-border);
+  border-radius: 12px;
+  overflow: hidden;
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+/* ========================================
+   PESQUISA E FILTROS
+======================================== */
+
+.catalogo-filtros {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+}
+
+.campo-pesquisa {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 12px;
+
+  background: var(--fh-background);
+  border: 1px solid var(--fh-border);
+  border-radius: 8px;
+  padding: 0 16px;
+  min-height: 46px;
+
+  transition: border-color 0.2s,
+              box-shadow 0.2s;
+}
+
+.campo-pesquisa i {
+  color: var(--fh-muted);
+  font-size: 1.15rem;
+}
+
+.campo-pesquisa input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--fh-text);
+  font-size: 0.95rem;
+}
+
+.campo-pesquisa input::placeholder {
+  color: var(--fh-muted);
+}
+
+.campo-pesquisa:focus-within {
+  border-color: var(--fh-primary);
+  box-shadow: 0 0 0 3px var(--bs-focus-ring-color);
+}
+
+.filtro-lote {
+  width: 190px;
+  min-height: 46px;
+  border-radius: 8px;
+  border-color: var(--fh-border);
+  background-color: var(--fh-surface);
+  color: var(--fh-text);
+}
+
+/* ========================================
+   TABELA
+======================================== */
+
+.catalogo-table {
+  margin: 0;
+  width: 100%;
+  min-width: 900px;
+
+  --bs-table-bg: var(--fh-surface);
+  --bs-table-color: var(--fh-text);
+  --bs-table-border-color: var(--fh-border);
+}
+
+.catalogo-table thead th {
+  background: var(--fh-background);
+  color: var(--fh-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 16px 20px;
+  border-bottom: none;
+}
+
+.catalogo-table tbody td {
+  padding: 16px 20px;
+  font-size: 0.95rem;
+  vertical-align: middle;
+}
+
+.catalogo-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--fh-link) 4%, transparent);
+}
+
+.catalogo-table tbody td:first-child {
+  font-weight: 500;
+}
+
+.catalogo-table tbody td:nth-child(3),
+.catalogo-table tbody td:nth-child(4) {
+  white-space: nowrap;
+}
+
+/* ========================================
+   STATUS DOS MEDICAMENTOS
+======================================== */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 130px;
+  padding: 6px 14px;
+  border-radius: 50px;
+
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status-disponivel {
+  background: #dcefe8;
+  color: #087f72;
+}
+
+.status-estoque-baixo {
+  background: #fff0d0;
+  color: #946200;
+}
+
+.status-sem-estoque,
+.status-vencido {
+  background: #f2dfdf;
+  color: #b42318;
+}
+
+/* ========================================
+   BOTÃO DE ADICIONAR
+======================================== */
+
+.btn-adicionar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 48px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+
+  background: var(--fh-primary);
+  color: #ffffff;
+
+  transition: background-color 0.2s;
+}
+
+.btn-adicionar i {
+  font-size: 1.15rem;
+}
+
+.btn-adicionar:hover:not(:disabled) {
+  background: var(--fh-primary-hover);
+}
+
+.btn-adicionar:disabled {
+  background: #dde1e5;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   RODAPÉ DA TABELA
+======================================== */
+
+.catalogo-rodape {
+  padding: 16px 24px;
+  color: var(--fh-muted);
+  font-size: 0.85rem;
+}
+
+/* ========================================
+   DARK MODE
+======================================== */
+
+[data-bs-theme="dark"] .status-disponivel {
+  background: #123f3c;
+  color: #5eead4;
+}
+
+[data-bs-theme="dark"] .status-estoque-baixo {
+  background: #453719;
+  color: #fbbf24;
+}
+
+[data-bs-theme="dark"] .status-sem-estoque,
+[data-bs-theme="dark"] .status-vencido {
+  background: #49272c;
+  color: #fca5a5;
+}
+
+[data-bs-theme="dark"] .btn-adicionar:disabled {
+  background: #30434f;
+  color: #8294a3;
+}
+
+[data-bs-theme="dark"] .catalogo-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--fh-link) 6%, transparent);
+}
+
+/* ========================================
+   RESPONSIVIDADE
+======================================== */
+
+@media (max-width: 991.98px) {
+
+  .catalogo-page {
+    padding: 24px;
+  }
+
+  .catalogo-table tbody td,
+  .catalogo-table thead th {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 575.98px) {
+
+  .catalogo-page {
+    padding: 20px 16px;
+  }
+
+  .catalogo-header {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .catalogo-header h1 {
+    font-size: 1.65rem;
+  }
+
+  .btn-cadastrar {
+    width: 100%;
+  }
+
+  .indicador-card {
+    min-height: 90px;
+    padding: 16px;
+  }
+
+  .indicador-card strong {
+    font-size: 1.8rem;
+  }
+
+  .catalogo-filtros {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .filtro-lote {
+    width: 100%;
+  }
+
+  .catalogo-rodape {
+    padding: 16px;
+  }
+}

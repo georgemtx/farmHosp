@@ -1,0 +1,2 @@
+.prescricao-card { background:var(--fh-surface); border:1px solid var(--fh-border); border-radius:12px; }
+.prescricao-card small { color:var(--fh-muted); }
