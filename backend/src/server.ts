@@ -29,7 +29,7 @@ app.use(
       callback(null, !origin || origensPermitidas.has(origin));
     },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
   }),
 );
 // Rotas da API
